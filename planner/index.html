@@ -2571,6 +2571,12 @@ function vInfo(){
      ${cats.length?`<div class="chips"><button type="button" class="chip ${ui.dcat?"":"on"}" data-dcat="">전체 ${all.length}</button>${cats.map(c=>`<button type="button" class="chip ${ui.dcat===c?"on":""}" data-dcat="${esc(c)}">${esc(c)} ${all.filter(x=>x.cat===c).length}</button>`).join("")}</div>`:""}
      ${pend.length&&!q&&!ui.dcat?`<div class="sec-label">처리할 공문</div><div class="list">${pend.map(docRow).join("")}</div><div class="sec-label">전체</div>`:""}
      <div class="list" id="docList">${list.map(docRow).join("")||`<div class="empty">${all.length?"찾는 공문이 없어요.":"아직 넣은 공문이 없어요."}</div>`}</div>`;
+  }else if(sub==="forms"){
+    const all=FORMS();const q=(ui.fq||"").trim().toLowerCase();
+    const list=all.filter(f=>!q||[f.name,f.when,f.memo,...(f.files||[]).map(x=>x.name)].some(v=>(v||"").toLowerCase().includes(q))).sort((a,b)=>(a.name||"").localeCompare(b.name||"","ko"));
+    inner=`<p class="small muted" style="margin:0">도서관 업무에 쓰는 양식(한글·워드·엑셀·PDF)을 모아 두는 곳이에요. 원본 파일 그대로 보관하고, 누르면 그대로 내려받아요.</p>
+     <div class="row"><button class="btn" data-fnew type="button">+ 양식 넣기</button><input id="form-q" value="${esc(ui.fq||"")}" placeholder="양식 이름·쓰는 때·메모로 찾기" style="flex:1;min-width:140px"></div>
+     <div class="list">${list.map(formRow).join("")||`<div class="empty">${all.length?"찾는 양식이 없어요.":"아직 넣은 양식이 없어요. 강사관리카드, 대출 신청서, 기증 접수 대장처럼 자주 쓰는 양식을 넣어 두세요."}</div>`}</div>`;
   }else if(sub==="rule"){
     const r=IF().rule;
     inner=`<p class="small muted" style="margin:0">규정 본문을 붙여 넣어 두면 새 학년도에도 그대로 이어져요. 한글 파일은 올릴 수 없어서 PDF로 바꾸거나 링크로 넣어 주세요.</p>
@@ -2593,9 +2599,10 @@ function vInfo(){
      <form class="addrow" id="lawForm"><input id="law-n" placeholder="법령 이름 (예: 경기도 학교도서관 진흥 조례)"><input id="law-u" placeholder="링크 (비우면 국가법령정보센터로)"><button class="btn ghost" type="submit">추가</button></form>
      <span class="small faint">링크는 국가법령정보센터 현행 법령으로 연결돼요.</span>`;
   }
-  v.innerHTML=`<section class="panel"><div class="phead"><div class="seg" role="group">${[["basic","기본 정보"],["docs","공문·지침"],["rule","운영규정"],["meet","회의록"],["law","법적근거"]].map(s=>`<button type="button" data-isub="${s[0]}" aria-pressed="${sub===s[0]}">${s[1]}</button>`).join("")}</div></div><div class="stack" style="gap:12px">${inner}</div></section>`;
+  v.innerHTML=`<section class="panel"><div class="phead"><div class="seg" role="group">${[["basic","기본 정보"],["docs","공문·지침"],["forms","양식함"],["rule","운영규정"],["meet","회의록"],["law","법적근거"]].map(s=>`<button type="button" data-isub="${s[0]}" aria-pressed="${sub===s[0]}">${s[1]}</button>`).join("")}</div></div><div class="stack" style="gap:12px">${inner}</div></section>`;
   let tm;
-  v.addEventListener("input",e=>{if(e.target.id==="doc-q"){ui.dq=e.target.value;clearTimeout(tm);tm=setTimeout(()=>{const pos=e.target.selectionStart;render();const i=$("#doc-q");if(i){i.focus();i.setSelectionRange(pos,pos)}},250);return}
+  v.addEventListener("input",e=>{if(e.target.id==="form-q"){ui.fq=e.target.value;clearTimeout(tm);tm=setTimeout(()=>{const pos=e.target.selectionStart;render();const i=$("#form-q");if(i){i.focus();i.setSelectionRange(pos,pos)}},250);return}
+    if(e.target.id==="doc-q"){ui.dq=e.target.value;clearTimeout(tm);tm=setTimeout(()=>{const pos=e.target.selectionStart;render();const i=$("#doc-q");if(i){i.focus();i.setSelectionRange(pos,pos)}},250);return}
     if(e.target.id==="ruleBody"){IF().rule.body=e.target.value;clearTimeout(tm);tm=setTimeout(()=>persist("core"),600)}});
   v.addEventListener("change",async e=>{if(e.target.id==="rf-file"){const f=e.target.files[0];if(!f)return;const u=await uploadPoster(f);if(u){IF().rule.files.push({id:uid(),name:f.name,url:u});persist("core");render()}}});
   v.addEventListener("submit",e=>{e.preventDefault();const id=e.target.id;
@@ -2614,6 +2621,8 @@ function vInfo(){
     else if(d.rfdel){IF().rule.files=IF().rule.files.filter(x=>x.id!==d.rfdel)}
     else if(d.mnew!=null){openMeeting({id:uid(),date:todayS,title:"",attend:"",agenda:"",decide:"",todo:""},true);return}
     else if(d.meet){openMeeting(IF().meetings.find(x=>x.id===d.meet));return}
+    else if(d.fnew!=null){openForm({id:uid(),name:"",when:"",memo:"",files:[]},true);return}
+    else if(d.fedit){const f=FORMS().find(x=>x.id===d.fedit);if(f)openForm(f);return}
     else if(d.dnew!=null){openDoc({id:uid(),title:"",date:todayS,from:"",no:"",cat:ui.dcat||"",due:"",done:false,memo:"",files:[]},true);return}
     else if(d.doc){openDoc(DOCS().find(x=>x.id===d.doc));return}
     else if(d.dcat!=null){ui.dcat=d.dcat;render();return}
@@ -2637,6 +2646,38 @@ function openInfo(e0,isNew){
 }
 /* 공문·지침 보관함: info.docs=[{id,title,date,from,no,cat,due,done,memo,files:[{id,name,url}]}] */
 const DOCS=()=>{core.info.docs=core.info.docs||[];return core.info.docs};
+/* ===== 양식함: core.info.forms=[{id,name,when,memo,files:[{id,name,url}]}] — 원본 파일(hwp 등) 그대로 보관·내려받기 ===== */
+const FORMS=()=>{core.info.forms=core.info.forms||[];return core.info.forms};
+const FILE_ICON=n=>/\.hwpx?$/i.test(n||"")?"📝":/\.(xlsx?|csv)$/i.test(n||"")?"📊":/\.pdf$/i.test(n||"")?"📕":/\.(docx?)$/i.test(n||"")?"📘":/\.(png|jpe?g|gif|webp)$/i.test(n||"")?"🖼":"📎";
+function formRow(f){return `<div class="pick" style="flex-direction:column;align-items:stretch;gap:4px;cursor:default">
+  <div class="row" style="gap:6px;flex-wrap:nowrap;align-items:baseline"><b style="flex:1;min-width:0;word-break:keep-all">${esc(f.name||"(이름 없음)")}</b><button type="button" class="linkbtn" data-fedit="${f.id}" style="flex:none">고치기</button></div>
+  ${f.when?`<span class="small muted" style="word-break:keep-all">🕒 ${esc(f.when)}</span>`:""}
+  ${(f.files||[]).length?`<div class="row" style="gap:6px">${f.files.map(x=>`<button type="button" class="btn ghost sm" data-fdl="${f.id}|${x.id}" title="내려받기">${FILE_ICON(x.name)} ${esc(x.name||"파일")} ⬇</button>`).join("")}</div>`:`<span class="small faint">파일이 아직 없어요</span>`}
+  ${f.memo?`<span class="small faint" style="white-space:pre-line;word-break:keep-all">${esc(f.memo)}</span>`:""}</div>`}
+async function formDownload(fid,xid){const f=FORMS().find(z=>z.id===fid);const x=f&&(f.files||[]).find(z=>z.id===xid);if(!x)return;
+  if(!/^fsa:/.test(x.url||"")){window.open(x.url,"_blank","noopener");return}
+  try{toast("내려받는 중…");const d=await FBA.getAsset(x.url.slice(4));const u=FBA.dataUrlToBlobUrl(d);const a=document.createElement("a");a.href=u;a.download=x.name||"양식";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+  catch(e){toast("파일을 받지 못했어요")}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-fdl]");if(!b)return;e.stopPropagation();const[fid,xid]=b.dataset.fdl.split("|");formDownload(fid,xid)},true);
+function openForm(f0,isNew){
+  const x=JSON.parse(JSON.stringify(f0));x.files=x.files||[];
+  const read=()=>{const v=id=>$("#"+id,m).value;Object.assign(x,{name:v("fm-n").trim(),when:v("fm-w").trim(),memo:v("fm-m")})};
+  const body=()=>`<label class="f">양식 이름<input id="fm-n" value="${esc(x.name)}" placeholder="예: 강사관리카드"></label>
+   <label class="f">언제 쓰나요<input id="fm-w" value="${esc(x.when)}" placeholder="예: 외부 강사 섭외할 때 (작가와의 만남·공연)"></label>
+   <label class="f">메모<textarea id="fm-m" style="min-height:90px" placeholder="같이 받을 서류, 작성할 때 주의할 점, 제출처 등">${esc(x.memo)}</textarea></label>
+   <div class="sec-label">파일</div>
+   <div class="list">${x.files.map(f=>`<div class="chk" style="align-items:center"><span class="t">${FILE_ICON(f.name)} ${esc(f.name||f.url)}</span><button type="button" class="x" data-ffrm="${f.id}" aria-label="파일 빼기">×</button></div>`).join("")||`<span class="small faint">한글(hwp·hwpx), 워드, 엑셀, PDF, 사진 모두 원본 그대로 올릴 수 있어요. (8MB까지)</span>`}</div>
+   <div class="row">${store.assets?`<label class="btn line" style="cursor:pointer">파일 올리기<input type="file" id="fm-file" hidden></label>`:`<span class="small faint">파일 올리기는 로그인했을 때만 돼요.</span>`}<input id="fm-ln" placeholder="또는 링크 이름" style="flex:1;min-width:90px"><input id="fm-lu" placeholder="https://…" style="flex:2;min-width:120px"><button class="btn ghost" data-fflink type="button">링크 넣기</button></div>`;
+  const m=modal(isNew?"양식 넣기":"양식",body(),`${isNew?"":`<button class="btn danger" data-del type="button">지우기</button>`}<span class="sp"></span><button class="btn ghost" data-close type="button">닫기</button><button class="btn" data-ok type="button">저장</button>`);
+  const redraw=()=>{read();$(".mb",m).innerHTML=body()};
+  m.addEventListener("change",async e=>{if(e.target.id!=="fm-file")return;const f=e.target.files[0];if(!f)return;read();if(f.size>8e6){toast("8MB보다 큰 파일은 올릴 수 없어요");return}
+    if(!x.name)x.name=f.name.replace(/\.[^.]+$/,"");toast("파일 올리는 중…");try{const r=await store.assets.upload(f);x.files.push({id:uid(),name:f.name,url:r.url});toast("올렸어요")}catch(er){toast("파일을 올리지 못했어요")}$(".mb",m).innerHTML=body()});
+  m.addEventListener("click",e=>{
+    if(e.target.closest("[data-fflink]")){read();const u=$("#fm-lu",m).value.trim();if(!u){toast("링크를 적어 주세요");return}x.files.push({id:uid(),name:$("#fm-ln",m).value.trim()||u,url:u});$(".mb",m).innerHTML=body();return}
+    const rm=e.target.closest("[data-ffrm]");if(rm){read();x.files=x.files.filter(f=>f.id!==rm.dataset.ffrm);$(".mb",m).innerHTML=body();return}
+    if(e.target.closest("[data-ok]")){read();if(!x.name){toast("양식 이름을 적어 주세요");return}if(isNew)FORMS().push(x);else Object.assign(f0,x);persist("core");closeModal();render();return}
+    const d=e.target.closest("[data-del]");if(d){if(d.dataset.sure){core.info.forms=FORMS().filter(z=>z.id!==f0.id);persist("core");closeModal();render();toast("지웠어요 (Ctrl+Z로 되돌릴 수 있어요)")}else{d.dataset.sure=1;d.textContent="한 번 더 누르면 지워요"}}});
+}
 const DOC_CATS=["자료 수집·폐기","예산","독서교육","행사·공모","연수","통계·조사","시설·안전","인사·복무","기타"];
 function docPending(x){return!x.done&&!!x.due}
 function docRow(x){return `<button type="button" class="pick" data-doc="${x.id}" style="flex-direction:column;align-items:flex-start;gap:3px;${x.done?"opacity:.6":""}"><span><b>${esc(x.title||"(제목 없음)")}</b></span>
@@ -2988,6 +3029,7 @@ function searchAll(q){
   core.booklists.items.forEach(x=>{if(hit(x.title,x.call,x.memo))add("교과별 도서목록",x.title,`${x.subj} · ${x.grade}${x.call?" · "+x.call:""}`,goTab("memo",()=>{ui.memoSub="books";ui.blsubj=x.subj}))});
   core.info.entries.forEach(e=>{if(hit(e.label,e.group)||(!e.secret&&hit(e.value)))add("기본 정보",e.label,e.group+(e.secret?"":" · "+e.value),goTab("info",()=>{ui.isub="basic"}))});
   if(hit(core.info.rule.body))add("운영규정",snip(core.info.rule.body),"",goTab("info",()=>{ui.isub="rule"}));
+  (core.info.forms||[]).forEach(f=>{if(hit(f.name,f.when,f.memo,...(f.files||[]).map(z=>z.name)))add("양식함",f.name,`${f.when||""} ${snip(f.memo)}`.trim(),()=>{closeModal();ui.tab="info";ui.isub="forms";render();openForm(f)})});
   (core.info.docs||[]).forEach(x=>{if(hit(x.title,x.from,x.no,x.cat,x.memo,...(x.files||[]).map(f=>f.name)))add("공문·지침",x.title,`${x.date?md(x.date):""} ${x.from||""} ${snip(x.memo)}`,()=>{closeModal();ui.tab="info";ui.isub="docs";render();openDoc(x)})});
   core.info.meetings.forEach(m=>{if(hit(m.title,m.attend,m.agenda,m.decide,m.todo))add("회의록",m.title||"회의",`${m.date?md(m.date):""} ${snip(m.decide)||snip(m.agenda)}`,()=>{closeModal();ui.tab="info";ui.isub="meet";render();openMeeting(m)})});
   core.info.laws.forEach(l=>{if(hit(l.name,l.memo))add("법적근거",l.name,snip(l.memo),goTab("info",()=>{ui.isub="law"}))});
@@ -3758,6 +3800,7 @@ function gptPreview(o){const out=[];const has=(arr,id)=>id&&(arr||[]).some(x=>x.
   (o.bookings||[]).forEach(b=>out.push(`📚 <b>도서관 이용</b> ${b.date?md(b.date):""} ${esc(b.period||"")} ${esc(b.cls||"")}${b.subject?" "+esc(b.subject):""}${b.coop?" (협력)":""}${tag(has(L().bookings,b.id))}`));
   Object.entries(o.calMemos||{}).forEach(([ds,l])=>(l||[]).forEach(m=>out.push(`🗓 <b>캘린더 메모</b> ${md(ds)} · ${esc(m.text||"")}`)));
   Object.entries(o.monthTodos||{}).forEach(([mk,l])=>(l||[]).forEach(m=>out.push(`📌 <b>${+mk.slice(5)}월 할 일</b> ${esc(m.text||"")}`)));
+  ((o.info||{}).forms||[]).forEach(x=>out.push(`📝 <b>양식</b> ${esc(x.name||"")}${(x.files||[]).length?` · 파일 ${x.files.length}`:""}${has(FORMS(),x.id)?` <span class="chip" style="border:0">고침</span>`:""}`));
   ((o.info||{}).entries||[]).forEach(x=>out.push(`🔖 <b>기본 정보</b> ${esc(x.group||"")} · ${esc(x.label||"")}${x.secret?" (가림)":""}${tag(has(core.info.entries,x.id))}`));
   (o.promos||[]).forEach(p=>out.push(`🖼 <b>홍보물</b> ${esc(p.name||"")}`));(o.yearly||[]).forEach(p=>out.push(`📆 <b>연간 할 일</b> ${esc(p.text||p.name||"")}`));(o.yearMemos||[]).forEach(p=>out.push(`💭 <b>내년 메모</b> ${esc(p.text||"")}`));
   return out}
@@ -3820,7 +3863,7 @@ async function mergeAdd(o){
   (o.prepItems||[]).forEach(p=>{const nm=typeof p==="string"?p:p.name;if(nm&&!core.settings.prep.some(z=>z.name===nm)){core.settings.prep.push({name:nm,def:!!(p&&p.def)});add++}});
   up(core.events,o.events,x=>{if(!x.name||!x.start)return null;const b=newEvent(x.name||"",x.type||"day",x.start,x.end||x.start);const e=Object.assign(b,x);postOf(e);return e});
   up(core.promos,o.promos);up(core.yearly,o.yearly);up(core.yearMemos,o.yearMemos);
-  if(o.info){up(core.info.entries,o.info.entries);up(DOCS(),o.info.docs)}
+  if(o.info){up(core.info.entries,o.info.entries);up(DOCS(),o.info.docs);up(FORMS(),o.info.forms)}
   const upMap=(obj,src)=>Object.entries(src||{}).forEach(([k,list])=>{obj[k]=obj[k]||[];up(obj[k],list)});
   upMap(core.calMemos,o.calMemos);upMap(core.monthTodos,o.monthTodos);
   up(L().bookings,o.bookings,x=>{if(!x.date||!x.period)return null;return Object.assign({cls:"",subject:"",teacher:"",topic:"",books:"",coop:false,repeat:false,until:"",memo:""},x)});
