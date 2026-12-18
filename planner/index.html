@@ -79,7 +79,7 @@ button{cursor:pointer}
   .wrap>.top,.wrap>.notice,.wrap>.save{grid-column:1/-1}
   .wrap>.tabs{grid-column:1;flex-direction:column;flex-wrap:nowrap;gap:2px;position:sticky;top:12px;margin:0;padding:10px 8px;background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);max-height:calc(100vh - 24px);overflow-y:auto}
   .wrap>.tabs::before{content:"탭 바로가기";font-size:11px;color:var(--fg3);padding:2px 8px 6px;letter-spacing:.04em}
-  .wrap>.tabs .tab{width:100%;border:0;background:transparent;box-shadow:none;padding:7px 10px 7px 8px;border-radius:999px;text-align:left}
+  .wrap>.tabs .tab{width:100%;border:0;background:transparent;box-shadow:none;padding:8px 14px;border-radius:999px;text-align:left}
   .wrap>.tabs .tab:hover{background:var(--sunk)}
   .wrap>.tabs .tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
   .wrap>main{grid-column:2;min-width:0}
@@ -89,6 +89,11 @@ button{cursor:pointer}
 .tab i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--sunk);color:var(--fg2)}
 .tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .tab[aria-selected="true"] i{background:rgba(255,255,255,.9);color:var(--accent-deep)}
+.tab{padding-left:14px}
+.tabmore{color:var(--fg2)}
+.tabmore-hint{font-size:12px;color:var(--fg3);align-self:center;padding:0 6px;word-break:keep-all}
+.dueb .chk{flex-wrap:wrap;row-gap:4px}.dueb .chk>.t{flex:1 1 9em;min-width:9em}
+@media (min-width:1100px){.wrap>.tabs .tabmore{margin-top:6px;border-top:1px solid var(--line)!important;border-radius:0 0 12px 12px;padding-top:10px}.wrap>.tabs .tabmore-hint{display:block;padding:2px 14px 6px;line-height:1.6}}
 .notice{background:var(--warn-soft);color:var(--fg);border-radius:12px;padding:10px 14px;font-size:13px}
 
 /* 패널 */
@@ -142,6 +147,7 @@ button.chip{cursor:pointer}
 .circbtn{width:32px;height:32px;border-radius:50%;border:0;background:var(--sunk);font-size:16px;color:var(--fg2)}
 .dday-big{font-family:var(--f-display);font-size:24px;color:var(--accent)}
 .jgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:18px;margin-top:12px}
+.jcompact .jgrid{grid-template-columns:minmax(0,1fr)}.jcompact .jgrid>div:nth-child(2){display:none}
 @media (max-width:700px){.jgrid{grid-template-columns:minmax(0,1fr)}}
 .cap{font-size:11px;letter-spacing:.12em;color:var(--fg3);margin-bottom:6px;display:flex;align-items:center;gap:8px}
 .cap::after{content:"";flex:1;height:1px;background:var(--line)}
@@ -217,6 +223,7 @@ button.chip{cursor:pointer}
 
 /* 홈 카드 */
 .evline{background:var(--sunk);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.evline .row>.chip{flex:none;white-space:nowrap}
 .evline b{font-weight:700}
 .chips{display:flex;gap:4px;flex-wrap:wrap}
 
@@ -414,7 +421,11 @@ body.mini .minip .sec-label{margin:10px 0 4px}
   .top>div:first-child>.row{grid-area:y;position:relative;z-index:1;margin-top:0!important}
   .top .today>.row{grid-area:b;position:relative;z-index:1}.top .datebox{grid-area:d;position:relative;z-index:1;justify-self:end;background:transparent!important;padding:0!important;text-align:right}
   .top .yearsel{padding:0 2px 0 8px}.top .yearsel select{padding:2px}
-  .top .gl{display:none}.top .gear{padding:6px 10px;font-size:15px}
+  .top{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t b" "d b";gap:2px 8px;padding:10px 14px}
+  .top>div:first-child>.row{display:none!important}
+  .top .datebox{justify-self:start!important;text-align:left!important;opacity:.9}
+  .top .datebox span{margin-left:0}.top .datebox #tWeek{display:none}.top .datebox .dday{margin-left:6px;font-size:13px}
+  .top .gear{padding:6px 11px;font-size:13px}
   .top #openReview{display:none}.top h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px!important;min-width:0}
   .tab{flex:none;padding:6px 12px 6px 6px;box-shadow:none}
   .tab i{width:20px;height:20px;font-size:10px}
@@ -486,11 +497,11 @@ mark{background:var(--warn-soft);color:inherit;border-radius:3px;padding:0 1px}
     <div style="position:relative;z-index:1">
       <div class="who" id="who">운암초등학교 함박꽃북토리</div>
       <h1 id="ttl">교무수첩</h1>
-      <div class="row" style="gap:6px;flex-wrap:nowrap;margin-top:8px"><label class="yearsel" style="margin-top:0"><span>학년도</span><select id="yearSel" aria-label="학년도"></select></label><button class="revbtn" id="openReview" type="button" style="margin-left:0;white-space:nowrap">돌아보기</button></div>
+      <div class="row" style="gap:6px;flex-wrap:nowrap;margin-top:8px"><label class="yearsel" style="margin-top:0"><span>학년도</span><select id="yearSel" aria-label="학년도"></select></label></div>
     </div>
     <div class="today">
       <div class="datebox"><b id="tDate"></b><br><span class="small" id="tWeek"></span><br><span class="dday" id="tDday"></span></div>
-      <span class="row" style="gap:6px;flex-wrap:nowrap"><button class="gear" id="openUndo" type="button" aria-label="되돌리기 (Ctrl+Z)" title="되돌리기 (Ctrl+Z)" disabled style="opacity:.45">↶<span class="gl"> 되돌리기</span></button><button class="gear pconly" id="openMini" type="button" aria-label="작은 창으로 보기" title="작은 창으로 보기 (위젯처럼)">▣<span class="gl"> 작은 창</span></button><button class="gear" id="openGpt" type="button" aria-label="GPT로 정리한 내용 넣기" title="GPT로 정리한 내용 넣기 (입력칸 밖에서 Ctrl+V 해도 돼요)">📥<span class="gl"> 붙여넣기</span></button><button class="gear" id="openSearch" type="button" aria-label="검색">🔍<span class="gl"> 검색</span></button><button class="gear" id="openSet" type="button" aria-label="설정">⚙<span class="gl"> 설정</span></button></span>
+      <span class="row" style="gap:6px;flex-wrap:nowrap"><button class="gear" id="openSearch" type="button" title="검색 ( / 키)">검색</button><button class="gear" id="openSet" type="button">설정</button><button class="gear" id="openMore" type="button" aria-label="더 보기: 되돌리기·붙여넣기·작은 창·돌아보기" title="되돌리기·붙여넣기·작은 창·돌아보기" aria-haspopup="dialog" style="font-weight:700;letter-spacing:.05em">···</button></span>
     </div>
   </header>
   <div id="note" class="notice" hidden></div>
@@ -618,8 +629,8 @@ function freshCore(){return{
 let core=freshCore();
 const journals={}; // "2026-11" -> {days:{"2026-11-05":{tasks:[],memo:"",auto:[]}}}
 let ui={tab:"home",ay:ayOf(TODAY),jDate:todayS,jMonth:ym(TODAY),calMonth:ym(TODAY),evSub:"ev",memoSub:"yearly",setSec:"me",lsub:"tt",lcal:ym(TODAY),lgrade:1,lsubj:"독서",libView:"list",lweek:ymd(monday(TODAY)),ssub:"cart",bsub:"ops",scsub:"duty",isub:"basic",blsubj:"국어",reveal:{},dterm:(TODAY.getMonth()>=7||TODAY.getMonth()<2)?"2":"1",dpick:null,isort:"many",rmon:"",gloc:""};
-try{const s=JSON.parse(localStorage.getItem("hb-ui")||"null");if(s){ui.tab=s.tab||ui.tab;ui.evSub=s.evSub||ui.evSub;ui.memoSub=s.memoSub||ui.memoSub;ui.lsub=s.lsub||ui.lsub;ui.libView=s.libView||ui.libView;ui.ssub=s.ssub||ui.ssub;ui.bsub=s.bsub||ui.bsub;ui.scsub=s.scsub||ui.scsub;ui.isub=s.isub||ui.isub}}catch(e){}
-function saveUI(){try{localStorage.setItem("hb-ui",JSON.stringify({tab:ui.tab,evSub:ui.evSub,memoSub:ui.memoSub,lsub:ui.lsub,libView:ui.libView,ssub:ui.ssub,bsub:ui.bsub,scsub:ui.scsub,isub:ui.isub}))}catch(e){}}
+try{const s=JSON.parse(localStorage.getItem("hb-ui")||"null");if(s){ui.tab=s.tab||ui.tab;ui.tabMore=!!s.tabMore;ui.evSub=s.evSub||ui.evSub;ui.memoSub=s.memoSub||ui.memoSub;ui.lsub=s.lsub||ui.lsub;ui.libView=s.libView||ui.libView;ui.ssub=s.ssub||ui.ssub;ui.bsub=s.bsub||ui.bsub;ui.scsub=s.scsub||ui.scsub;ui.isub=s.isub||ui.isub}}catch(e){}
+function saveUI(){try{localStorage.setItem("hb-ui",JSON.stringify({tab:ui.tab,tabMore:!!ui.tabMore,evSub:ui.evSub,memoSub:ui.memoSub,lsub:ui.lsub,libView:ui.libView,ssub:ui.ssub,bsub:ui.bsub,scsub:ui.scsub,isub:ui.isub}))}catch(e){}}
 
 /* ===== 저장소: 계정(db) → 없으면 이 브라우저 ===== */
 const store={mode:"loading",db:null,uid:null,assets:null,downloads:null,timers:{},dirty:{}};
@@ -913,7 +924,9 @@ function render(){
   $("#tWeek").textContent=weekLabel(TODAY);
   const dd=ddayInfo();$("#tDday").textContent=dd?`${dd.label} ${dtxt(dd.n)}`:"";
   if(!TABS().some(t=>t[0]===ui.tab))ui.tab="home";
-  $("#tabs").innerHTML=TABS().map((t,i)=>`<button class="tab" role="tab" type="button" data-tab="${t[0]}" aria-selected="${ui.tab===t[0]}"><i>${pad(i)}</i>${t[1]}</button>`).join("");
+  {const T=TABS(),MAIN=["home","journal","cal","ev","lesson"],mainT=T.filter(t=>MAIN.includes(t[0])),rest=T.filter(t=>!MAIN.includes(t[0]));
+   const open=ui.tabMore||rest.some(t=>t[0]===ui.tab);const btn=t=>`<button class="tab" role="tab" type="button" data-tab="${t[0]}" aria-selected="${ui.tab===t[0]}">${t[1]}</button>`;
+   $("#tabs").innerHTML=mainT.map(btn).join("")+(rest.length?`<button class="tab tabmore" type="button" data-tabmore aria-expanded="${open}">더보기 ${open?"▴":"▾"}</button>${open?rest.map(btn).join(""):`<span class="tabmore-hint">${rest.map(t=>t[1]).join(" · ")}</span>`}`:"")}
   renderBnav();
   if(dev.mini&&store.mode!=="loading"){vMini();return}
   if(store.mode==="loading"){$("#view").innerHTML=`<section class="panel"><p class="muted" style="margin:0">교무수첩을 불러오는 중이에요…</p></section>`;return}
@@ -999,8 +1012,8 @@ document.addEventListener("click",e=>{
   if(e.target.closest("[data-lockdone]")){ui.lockOpen=null;render();toast("다시 잠갔어요");return}
   if(e.target.closest("[data-lockcancel]")){const lo=ui.lockOpen;if(!lo)return;const same=lo.snap===JSON.stringify(core);if(!same){const keepTrash=core.trash;mergeCore(JSON.parse(lo.snap));core.trash=keepTrash;persist("core")}ui.lockOpen=null;render();toast(same?"바뀐 게 없어요":"고치기 전 내용으로 되돌렸어요");return}
   const lk=e.target.closest(".locked");if(lk){const bar=$(".lockbar");if(bar){bar.classList.remove("nudge");void bar.offsetWidth;bar.classList.add("nudge");if(bar.getBoundingClientRect().top<0)toast("잠겨 있어요. 위쪽 '고치기'를 눌러 주세요")}}});
-$("#openUndo").addEventListener("click",histUndo);
-$("#tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;ui.tab=b.dataset.tab;saveUI();render()});
+
+$("#tabs").addEventListener("click",e=>{if(e.target.closest("[data-tabmore]")){ui.tabMore=!ui.tabMore;saveUI();render();return}const b=e.target.closest("[data-tab]");if(!b)return;ui.tab=b.dataset.tab;saveUI();render()});
 /* 폰 아래 탭 줄: 자주 쓰는 4개 + 더보기 */
 const BN_ICON={home:'<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>',journal:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/>',cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>',lesson:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M9 8h6"/>',ev:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/>',more:'<circle cx="6" cy="6" r="1.6"/><circle cx="12" cy="6" r="1.6"/><circle cx="18" cy="6" r="1.6"/><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/><circle cx="6" cy="18" r="1.6"/><circle cx="12" cy="18" r="1.6"/><circle cx="18" cy="18" r="1.6"/>'};
 function bnMain(){const all=TABS().map(t=>t[0]);const want=["home","journal","cal","lesson","ev"].filter(k=>all.includes(k));return want.slice(0,4)}
@@ -1010,12 +1023,22 @@ function renderBnav(){const n=$("#bnav");if(!n)return;const T=TABS();const main=
 $("#bnav").addEventListener("click",e=>{const b=e.target.closest("[data-btab]");if(b){ui.tab=b.dataset.btab;saveUI();render();window.scrollTo(0,0);return}
   if(e.target.closest("[data-bmore]")){const main=bnMain();const rest=TABS().filter(t=>!main.includes(t[0]));
     const m=modal("더보기",`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${rest.map(t=>`<button type="button" class="btn ${ui.tab===t[0]?"":"ghost"}" data-mtab="${t[0]}" style="padding:14px 4px;justify-content:center">${t[1]}</button>`).join("")}</div>
-      <div class="row" style="margin-top:6px"><button type="button" class="btn line" data-mrev style="flex:1;justify-content:center">돌아보기</button><button type="button" class="btn line" data-msearch style="flex:1;justify-content:center">🔍 검색</button><button type="button" class="btn line" data-mset style="flex:1;justify-content:center">⚙ 설정</button></div>`,`<span class="sp"></span><button class="btn ghost" data-close type="button">닫기</button>`);
+      <div class="row" style="margin-top:6px"><button type="button" class="btn line" data-mrev style="flex:1;justify-content:center">돌아보기</button><button type="button" class="btn line" data-msearch style="flex:1;justify-content:center">검색</button><button type="button" class="btn line" data-mset style="flex:1;justify-content:center">설정</button></div>`,`<span class="sp"></span><button class="btn ghost" data-close type="button">닫기</button>`);
     m.addEventListener("click",x=>{const t=x.target.closest("[data-mtab]");if(t){closeModal();ui.tab=t.dataset.mtab;saveUI();render();window.scrollTo(0,0);return}
       if(x.target.closest("[data-mrev]")){closeModal();openReview()}else if(x.target.closest("[data-msearch]")){closeModal();openSearch()}else if(x.target.closest("[data-mset]")){closeModal();openSettings()}})}});
 $("#yearSel").addEventListener("change",e=>{ui.ay=+e.target.value;const m=ayMonthDate(ui.ay,ayOf(TODAY)===ui.ay?TODAY.getMonth()+1:3);ui.calMonth=ym(m);ui.jMonth=ym(m);render()});
 $("#openSet").addEventListener("click",()=>openSettings());
-$("#openReview").addEventListener("click",()=>openReview());
+/* 위쪽 '···' 메뉴: 자주 안 쓰는 버튼(되돌리기·붙여넣기·작은 창·돌아보기)과 폰의 학년도 선택 */
+$("#openMore").addEventListener("click",()=>{const mob=matchMedia("(max-width:640px)").matches,pc=matchMedia("(min-width:1100px)").matches;
+  const ys=$("#yearSel");
+  const m=modal("더 보기",`<div class="stack" style="gap:8px">
+    ${mob?`<label class="chk" style="align-items:center"><span class="t">학년도</span><select data-mayear style="width:auto">${ys.innerHTML}</select></label>`:""}
+    <button type="button" class="btn line" data-mundo ${hist.undo.length?"":"disabled"} style="justify-content:flex-start">되돌리기 <span class="small faint">Ctrl+Z${hist.undo.length?` · ${hist.undo.length}번 가능`:" · 되돌릴 게 없어요"}</span></button>
+    <button type="button" class="btn line" data-gptopen style="justify-content:flex-start">붙여넣기 <span class="small faint">GPT·Claude가 정리한 내용 넣기</span></button>
+    ${pc?`<button type="button" class="btn line" data-mmini style="justify-content:flex-start">작은 창 <span class="small faint">오늘 수업·예약만 작게</span></button>`:""}
+    <button type="button" class="btn line" data-mrev style="justify-content:flex-start">돌아보기 <span class="small faint">${ui.ay}학년도 실적·요약</span></button></div>`,`<span class="sp"></span><button class="btn ghost" data-close type="button">닫기</button>`);
+  const sel=m.querySelector("[data-mayear]");if(sel){sel.value=String(ui.ay);sel.addEventListener("change",()=>{ys.value=sel.value;ys.dispatchEvent(new Event("change"));closeModal()})}
+  m.addEventListener("click",x=>{if(x.target.closest("[data-mundo]")){closeModal();histUndo()}else if(x.target.closest("[data-mmini]")){closeModal();setMini(true)}else if(x.target.closest("[data-mrev]")){closeModal();openReview()}})});
 $("#openSearch").addEventListener("click",()=>openSearch());
 document.addEventListener("keydown",e=>{if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!$("#modalRoot").innerHTML){e.preventDefault();openSearch()}});
 
@@ -1052,6 +1075,7 @@ function autoTargets(){
   return out;
 }
 function journalCard(ds,opts={}){
+  if(opts.compact)return journalCard(ds).replace('class="panel jcard"','class="panel jcard jcompact"');
   const d=jday(ds);ensureAuto(ds);
   const cats=core.settings.cats;
   const order=n=>{const i=cats.findIndex(c=>c.name===n);return i<0?99:i};
@@ -1270,7 +1294,7 @@ function bindMonthTodos(root){
 }
 function upcomingCard(pick){
   const up=upcoming();const todo=up.filter(e=>evRemain(e).length),ready=up.filter(e=>!evRemain(e).length);
-  const line=e=>`<div class="evline evopen" data-hevopen="${e.id}" role="button" tabindex="0" title="눌러서 자세히 보기·고치기" style="${evRemain(e).length&&evRange(e)[0]<=ymd(addD(TODAY,7))?"box-shadow:inset 3px 0 0 var(--accent)":""}"><div class="row" style="gap:6px;flex-wrap:nowrap">${evBadge(e)}<b style="min-width:0">${esc(e.name)}</b> <span class="small faint" style="flex:none">${evWhen(e)}</span><span style="flex:1"></span><span class="faint" aria-hidden="true" style="flex:none">›</span></div>
+  const line=e=>`<div class="evline evopen" data-hevopen="${e.id}" role="button" tabindex="0" title="눌러서 자세히 보기·고치기" style="${evRemain(e).length&&evRange(e)[0]<=ymd(addD(TODAY,7))?"box-shadow:inset 3px 0 0 var(--accent)":""}"><div class="row" style="gap:6px;flex-wrap:nowrap;align-items:center">${evBadge(e)}<b style="flex:1;min-width:0;word-break:keep-all">${esc(e.name)}</b><span class="faint" aria-hidden="true" style="flex:none">›</span></div><div class="small faint">${evWhen(e)}</div>
     <div class="chips">${!evRemain(e).length&&e.prep.length?`<span class="chip on">준비 끝 ✓</span>`:""}${evRemain(e).map(p=>pick?`<button type="button" class="chip todo" data-pick="${esc(e.name+" "+p)}" data-pcat="행사">${esc(p)} ＋</button>`:`<span class="chip todo">${esc(p)}</span>`).join("")}<span class="small faint">${e.prep.length?`준비 ${e.done.length}/${e.prep.length}`:""}</span></div></div>`;
   return `<section class="panel"><div class="phead"><h2><span class="dot"></span>준비중인 행사</h2><span class="small faint">진행 중 · 30일 안</span></div>
   <div class="list">${[...up].sort((a,b)=>evRange(a)[0].localeCompare(evRange(b)[0])).map(line).join("")||`<div class="empty">30일 안에 잡힌 행사가 없어요.</div>`}</div></section>`;
@@ -1287,12 +1311,10 @@ function dueBoard(todays,work){
   const tdTodo=todays.filter(t=>t.status!=="done");
   const row=(x,btns)=>`<div class="chk" style="align-items:center"><button type="button" class="linkbtn num" data-goday="${x.ds}" style="flex:none;text-decoration:none;color:var(--fg2)">${md(x.ds)}</button><span class="t">${esc(x.t?x.t.text:x.text)}${x.t&&taskTime(x.t)?` <span class="small faint num">${taskTime(x.t)}</span>`:""}</span>${dchip(x.ds)}${btns||""}</div>`;
   const more=(arr,n)=>arr.length>n?`<span class="small faint">외 ${arr.length-n}개</span>`:"";
-  return `<section class="panel"><div class="phead"><h2><span class="dot"></span>할 일 알림판</h2><button class="linkbtn" data-tab="journal" type="button">업무일지</button></div>
-   <div class="row" style="gap:6px;margin-bottom:6px">${[["밀린 일",over.length,over.length?"var(--danger)":""],["마감 앞둔 일",dl.length,""],["오늘",tdTodo.length,""],["이번 주",week.length+plan.length,""]].map(c=>`<span class="chip num" style="border:0;${c[2]?`color:${c[2]};font-weight:700`:""}">${c[0]} ${c[1]}</span>`).join("")}</div>
+  const tile=(k,v,hot)=>`<div class="tile" style="background:var(--sunk);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px"><span class="small muted">${k}</span><b class="num" style="font-size:22px;${hot?"color:var(--danger)":""}">${v}</b></div>`;
+  return `<section class="panel dueb"><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${tile("오늘 남은 일",tdTodo.length)}${tile("마감 앞둔 일",dl.length)}${tile("밀린 일",over.length,over.length>0)}</div>
    ${over.length?`<div class="sec-label" style="color:var(--danger)">밀린 일 · 지난 날짜에 표시 안 한 할 일</div><div class="list">${over.slice(0,6).map(x=>row(x,`<button type="button" class="btn line sm" data-otoday="${x.ds}|${x.t.id}" title="오늘 할 일로 옮기기">오늘로</button><button type="button" class="btn ghost sm" data-odone="${x.ds}|${x.t.id}">완료</button>`)).join("")}${more(over,6)}</div>`:""}
-   ${dl.length?`<div class="sec-label">⏳ 마감 앞둔 일 · 완료 전까지 보여요</div><div class="list">${dl.slice(0,6).map(x=>`<div class="chk" style="align-items:center"><button type="button" class="linkbtn num" data-goday="${x.ds}" style="flex:none;text-decoration:none;color:var(--fg2)" title="시작한 날">${md(x.ds)}~</button><span class="t">${esc(x.t.text)}</span>${dueChip(x.t,x.ds)}<button type="button" class="btn ghost sm" data-odone="${x.ds}|${x.t.id}">완료</button></div>`).join("")}${more(dl,6)}</div>`:""}
-   <div class="sec-label">오늘</div><div class="list">${todays.map(t=>`<label class="chk ${t.status==="done"?"done":""}"><input type="checkbox" data-htask="${t.id}" ${t.status==="done"?"checked":""}><span class="t">${esc(t.text)}${taskTime(t)?` <span class="small faint num">${taskTime(t)}</span>`:""}</span>${t.cat?`<span class="chip" style="${catStyle(t.cat)};border:0">${esc(t.cat)}</span>`:""}</label>`).join("")||`<div class="empty">${work?"아직 적은 할 일이 없어요.":"오늘은 쉬는 날이에요."}</div>`}</div>
-   ${week.length||plan.length?`<div class="sec-label">이번 주 남은 날</div><div class="list">${[...week.map(x=>({ds:x.ds,h:row(x)})),...plan.map(x=>({ds:x.ds,h:row(x,`<span class="chip" style="border:0">행사 준비</span>`)}))].sort((p,q)=>p.ds<q.ds?-1:p.ds>q.ds?1:0).slice(0,8).map(x=>x.h).join("")}${more([...week,...plan],8)}</div>`:""}
+   ${dl.length?`<div class="sec-label">마감 앞둔 일 · 완료 전까지 보여요</div><div class="list">${dl.slice(0,6).map(x=>`<div class="chk" style="align-items:center"><button type="button" class="linkbtn num" data-goday="${x.ds}" style="flex:none;text-decoration:none;color:var(--fg2)" title="시작한 날">${md(x.ds)}~</button><span class="t">${esc(x.t.text)}</span>${dueChip(x.t,x.ds)}<button type="button" class="btn ghost sm" data-odone="${x.ds}|${x.t.id}">완료</button></div>`).join("")}${more(dl,6)}</div>`:""}
   </section>`;
 }
 function vHome(){
@@ -1300,11 +1322,9 @@ function vHome(){
   const work=isWork(TODAY);
   const todays=d?d.tasks.filter(t=>t.status!=="cancel"):[];
   const ht=ui.homeTab==="more"?"more":"today";const nMore=DOCS().filter(docPending).length+(d?d.tasks.filter(t=>!t.status).length:0);
-  v.innerHTML=`<div class="seg homeseg" role="group" aria-label="홈 화면 나누기"><button type="button" data-hometab="today" aria-pressed="${ht==="today"}">오늘</button><button type="button" data-hometab="more" aria-pressed="${ht==="more"}">챙길 것</button></div>
-   <div class="grid-main" data-ht="${ht}">
-    <div class="stack">${journalCard(ui.homeDate&&journals[ui.homeDate.slice(0,7)]?ui.homeDate:ds)}</div>
-    <div class="stack">${xcHomeCard()}${upcomingCard(false)}${core.settings.tabs.info?docsCard():""}${core.settings.tabs.lesson?weekBookingsCard():""}
-      ${dueBoard(todays,work)}
+  v.innerHTML=`<div class="grid-main">
+    <div class="stack">${journalCard(ui.homeDate&&journals[ui.homeDate.slice(0,7)]?ui.homeDate:ds,{compact:true}).replace(/<\/section>$/,`<div style="margin-top:12px;text-align:right"><button type="button" class="linkbtn" data-tab="journal">업무일지에서 시간표·메모와 함께 보기 ›</button></div></section>`)}</div>
+    <div class="stack">${dueBoard(todays,work)}${xcHomeCard()}${upcomingCard(false)}${core.settings.tabs.info?docsCard():""}${core.settings.tabs.lesson?weekBookingsCard(true):""}
       ${monthTodoCard(ym(TODAY))}
     </div></div>`;
   bindJournal(v);bindMonthTodos(v);
@@ -2194,9 +2214,9 @@ function openBooking(b0,isNew,occ){
       $(".mf",m).innerHTML=`<span class="sp"></span><button class="btn ghost" data-bkback type="button">날짜·교시 고치기</button><button class="btn" data-bkforce type="button">그래도 저장</button>`;return}
     const d=e.target.closest("[data-del]");if(d){if(d.dataset.sure){L().bookings=L().bookings.filter(x=>x.id!==b0.id);persist("core");closeModal();render()}else{d.dataset.sure=1;d.textContent=b0.repeat?"지난 실적도 빠져요. 한 번 더 누르면 지워요":"한 번 더 누르면 지워요"}}});
 }
-function weekBookingsCard(){
+function weekBookingsCard(quiet){
   const mon=monday(TODAY);const days=[0,1,2,3,4].map(i=>ymd(addD(mon,i)));
-  const all=days.flatMap(ds=>bookingsOn(ds));
+  const all=days.flatMap(ds=>bookingsOn(ds));if(quiet&&!all.length)return"";
   return `<section class="panel"><div class="phead"><h2><span class="dot"></span>이번 주 도서관 이용</h2><button class="linkbtn" data-golib type="button">수업</button></div>
    <div class="list">${all.map(b=>`<button type="button" class="chk" data-hbook="${b.id}|${b.ds}" aria-expanded="${ui.hbOpen===b.id+"|"+b.ds}" style="align-items:center;text-align:left;width:100%;border:0;font:inherit;color:inherit;cursor:pointer;${b.ds<todayS?"opacity:.55":""}"><span class="t">${esc(b.cls)}${b.subject?" · "+esc(b.subject):""}${b.teacher?" · "+esc(b.teacher):""}${b.books?`<br><span class="small faint">준비: ${esc(b.books)}</span>`:""}</span>${b.coop?`<span class="chip on">협력</span>`:""}<span class="chip num" style="background:var(--warn-soft);border:0">${md(b.ds)} ${esc(b.period)}${perOf(b.period)?" "+hh(toMin(perOf(b.period).start)):""}</span>${dchip(b.ds)}</button>${ui.hbOpen===b.id+"|"+b.ds?`<div class="row" style="justify-content:flex-end;gap:6px;padding:0 4px 4px"><button type="button" class="btn line sm" data-hbedit="${b.id}|${b.ds}">수정</button>${b.repeat?`<button type="button" class="btn ghost sm" data-hbskip="${b.id}|${b.ds}">이번 주 안 옴</button>`:`<button type="button" class="btn ghost sm" data-hbdel="${b.id}">삭제</button>`}</div>`:""}`).join("")||`<div class="empty">이번 주 예약이 없어요.</div>`}</div></section>`;
 }
