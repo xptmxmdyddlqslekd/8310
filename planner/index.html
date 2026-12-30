@@ -869,7 +869,7 @@ function trashDiff(b,a,path,out){
 }
 function trashKind(path){const p=path.filter(x=>x[0]!=="#").join(".");
   if(path[0]==="@j")return"할 일";
-  const M=[["lessons.plans","차시 계획"],["lessons.bookings","도서관 이용"],["lessons.extras","임시 수업"],["lessons.logs","차시·출석 기록"],["lessons.files","수업 자료"],["lessons","수업"],["events","행사"],["promos","홍보물"],["shop.cart","살 것"],["shop.items","상품"],["shop.gear","비품"],["shop","살림"],["budget","예산"],["booklists","도서 목록"],["info.meetings","회의"],["info.docs","공문"],["info","정보함"],["school","학교"],["yearMemos","내년 메모"],["yearly","연간 계획"],["calMemos","달력 메모"],["monthTodos","월별 할 일"]];
+  const M=[["lessons.plans","차시 계획"],["lessons.bookings","도서관 이용"],["lessons.extras","임시 수업"],["lessons.logs","차시·출석 기록"],["lessons.files","수업 자료"],["lessons","수업"],["events","행사"],["promos","홍보물"],["shop.cart","살 것"],["shop.items","상품"],["shop.gear","비품"],["shop","살림"],["budget","예산"],["booklists","도서 목록"],["info.meetings","회의"],["info.docs","공문"],["info.forms","양식"],["info","정보함"],["school","학교"],["yearMemos","내년 메모"],["yearly","연간 계획"],["calMemos","달력 메모"],["monthTodos","월별 할 일"]];
   const m=M.find(x=>p===x[0]||p.startsWith(x[0]+"."));return m?m[1]:"항목"}
 function trashLabel(e){const it=e.item||{};const p=e.path.join(".");
   if(e.key){const[d,pn]=e.key.split("|");return `${md(d)} ${pn||""} ${it.cls||""} 기록`.replace(/\s+/g," ").trim()}
@@ -2817,7 +2817,7 @@ const FILE_ICON=n=>/\.hwpx?$/i.test(n||"")?"📝":/\.(xlsx?|csv)$/i.test(n||"")?
 function formRow(f){return `<div class="pick" style="flex-direction:column;align-items:stretch;gap:4px;cursor:default">
   <div class="row" style="gap:6px;flex-wrap:nowrap;align-items:baseline"><b style="flex:1;min-width:0;word-break:keep-all">${esc(f.name||"(이름 없음)")}</b><button type="button" class="linkbtn" data-fedit="${f.id}" style="flex:none">고치기</button></div>
   ${f.when?`<span class="small muted" style="word-break:keep-all">🕒 ${esc(f.when)}</span>`:""}
-  ${(f.files||[]).length?`<div class="row" style="gap:6px">${f.files.map(x=>`<button type="button" class="btn ghost sm" data-fdl="${f.id}|${x.id}" title="내려받기">${FILE_ICON(x.name)} ${esc(x.name||"파일")} ⬇</button>`).join("")}</div>`:`<span class="small faint">파일이 아직 없어요</span>`}
+  ${(f.files||[]).length?`<div class="row" style="gap:6px">${f.files.map(x=>`<button type="button" class="btn line sm" data-fdl="${f.id}|${x.id}" title="내려받기" style="max-width:100%;white-space:normal;word-break:break-all;text-align:left">${esc(x.name||"파일")} 받기</button>`).join("")}</div>`:`<span class="small faint">파일이 아직 없어요</span>`}
   ${f.memo?`<span class="small faint" style="white-space:pre-line;word-break:keep-all">${esc(f.memo)}</span>`:""}</div>`}
 async function formDownload(fid,xid){const f=FORMS().find(z=>z.id===fid);const x=f&&(f.files||[]).find(z=>z.id===xid);if(!x)return;
   if(!/^fsa:/.test(x.url||"")){window.open(x.url,"_blank","noopener");return}
@@ -2831,7 +2831,7 @@ function openForm(f0,isNew){
    <label class="f">언제 쓰나요<input id="fm-w" value="${esc(x.when)}" placeholder="예: 외부 강사 섭외할 때 (작가와의 만남·공연)"></label>
    <label class="f">메모<textarea id="fm-m" style="min-height:90px" placeholder="같이 받을 서류, 작성할 때 주의할 점, 제출처 등">${esc(x.memo)}</textarea></label>
    <div class="sec-label">파일</div>
-   <div class="list">${x.files.map(f=>`<div class="chk" style="align-items:center"><span class="t">${FILE_ICON(f.name)} ${esc(f.name||f.url)}</span><button type="button" class="x" data-ffrm="${f.id}" aria-label="파일 빼기">×</button></div>`).join("")||`<span class="small faint">한글(hwp·hwpx), 워드, 엑셀, PDF, 사진 모두 원본 그대로 올릴 수 있어요. (8MB까지)</span>`}</div>
+   <div class="list">${x.files.map(f=>`<div class="chk" style="align-items:center"><span class="t" style="word-break:break-all">${FILE_ICON(f.name)} ${esc(f.name||f.url)}</span>${(f0.files||[]).some(z=>z.id===f.id)&&!isNew?`<button type="button" class="btn line sm" data-fdl="${f0.id}|${f.id}" style="flex:none">받기</button>`:""}<button type="button" class="x" data-ffrm="${f.id}" aria-label="파일 빼기">×</button></div>`).join("")||`<span class="small faint">한글(hwp·hwpx), 워드, 엑셀, PDF, 사진 모두 원본 그대로 올릴 수 있어요. (8MB까지)</span>`}</div>
    <div class="row">${store.assets?`<label class="btn line" style="cursor:pointer">파일 올리기<input type="file" id="fm-file" hidden></label>`:`<span class="small faint">파일 올리기는 로그인했을 때만 돼요.</span>`}<input id="fm-ln" placeholder="또는 링크 이름" style="flex:1;min-width:90px"><input id="fm-lu" placeholder="https://…" style="flex:2;min-width:120px"><button class="btn ghost" data-fflink type="button">링크 넣기</button></div>`;
   const m=modal(isNew?"양식 넣기":"양식",body(),`${isNew?"":`<button class="btn danger" data-del type="button">지우기</button>`}<span class="sp"></span><button class="btn ghost" data-close type="button">닫기</button><button class="btn" data-ok type="button">저장</button>`);
   const redraw=()=>{read();$(".mb",m).innerHTML=body()};
