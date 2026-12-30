@@ -429,16 +429,17 @@ body.mini .minip .sec-label{margin:10px 0 4px}
   .top #openReview{display:none}.top h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px!important;min-width:0}
   .tab{flex:none;padding:6px 12px 6px 6px;box-shadow:none}
   .tab i{width:20px;height:20px;font-size:10px}
-  .seg{flex-wrap:wrap;border-radius:16px}
-  .seg button{flex:none;padding:6px 11px}
+  .seg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}.seg::-webkit-scrollbar{display:none}
+  .seg.more-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}
+  .seg.more-l{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 34px),transparent)}
+  .seg.more-l.more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,transparent,#000 34px calc(100% - 34px),transparent)}
+  .seg button{flex:none;padding:7px 11px;white-space:nowrap}
   .panel{padding:14px;border-radius:16px}
   .grid-3>.stack:nth-child(2){order:-1}
   .daynav h2{font-size:20px}
   .cards{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
   .ph{padding:10px}.ph .n{font-size:16px}
   .ecard .meta{padding:8px 10px}
-  .mon.none{flex-direction:row;align-items:center;padding-block:0}
-  .mon.none h3{font-size:15px}
   .scrim{align-items:end;padding:0;padding-top:max(24px,env(safe-area-inset-top,0px))}
   .modal{width:100%;border-radius:20px 20px 0 0;max-height:100%}
   .modal .mf{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));flex-wrap:wrap}
@@ -489,6 +490,29 @@ mark{background:var(--warn-soft);color:inherit;border-radius:3px;padding:0 1px}
 .attb small{font-size:10px;color:var(--fg2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .attb.mk{background:var(--warn-soft);border-color:var(--warn)}.attb.pk{outline:2px solid var(--accent)}
 .attb i{font-style:normal;font-size:10px;font-weight:700;color:var(--warn)}
+/* 행사 없는 달: 한 줄로 모아 두고 누르면 그 달에 행사 추가 */
+.noev{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.noev button{border:1px dashed var(--line2);background:transparent;border-radius:999px;padding:5px 11px;font-size:13px;color:var(--fg2)}
+.noev button:hover,.noev button.cur{border-color:var(--accent);color:var(--accent-deep)}
+/* 할 일 줄: 글자를 누르면 시간·마감. 정하지 않은 줄의 버튼은 키보드로 갈 때만 보인다 */
+.task{position:relative}.task .tx{cursor:pointer}
+.task .when.idle{position:absolute;right:34px;top:50%;transform:translateY(-50%);opacity:0;pointer-events:none}
+.task .when.idle:focus-visible{opacity:1}
+@media (hover:hover){.task .tx:hover{color:var(--accent-deep);text-decoration:underline;text-underline-offset:3px}}
+.tipbtn{border:0;margin-left:auto;background:transparent;color:var(--fg3);font-size:12px;padding:5px 6px;border-radius:999px;text-decoration:underline;text-underline-offset:3px;flex:none}.tipbtn[aria-expanded="true"]{color:var(--accent-deep);font-weight:700}
+.tiptxt[hidden]{display:none!important}.tiptxt{background:var(--sunk);border-radius:10px;padding:8px 12px;flex-basis:100%}
+/* 잠금 띠: 평소엔 오른쪽 작은 알약, 고치는 중에만 한 줄 띠 */
+.lockbar:not(.open){width:fit-content;margin:0 0 8px auto;padding:3px 4px 3px 12px;border-radius:999px;font-size:12px;border:1px solid var(--line);box-shadow:none;flex-wrap:nowrap}
+.lockbar.open{padding:5px 6px 5px 12px;flex-wrap:nowrap;white-space:nowrap}
+/* 폰 캘린더 */
+.pwk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.pday{border:1px solid transparent;background:transparent;border-radius:12px;min-height:50px;padding:6px 0 4px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:15px;font-weight:700}
+.pday.out{opacity:.35}.pday.vac{background:var(--sunk)}.pday .off{color:var(--danger)}.pday.today .num{color:var(--accent-deep);text-decoration:underline;text-underline-offset:3px}
+.pday[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.pdots{display:flex;gap:3px;height:7px}
+.pdots i,.pkey i,.pdlist .pick i{width:7px;height:7px;border-radius:50%;flex:none;display:inline-block;background:var(--fg3)}
+.pdots i.k-ev,.pkey i.k-ev,.pdlist i.k-ev{background:var(--accent)}.pdots i.k-day,.pkey i.k-day,.pdlist i.k-day{background:var(--warn)}.pdots i.k-book,.pkey i.k-book,.pdlist i.k-book{background:var(--lesson)}.pdots i.k-sem,.pdlist i.k-sem{background:var(--leaf)}
+.pkey{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;font-size:11px;color:var(--fg2);padding:2px 0 4px}.pkey span{display:inline-flex;align-items:center;gap:4px}
+.pdlist{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px}.pdlist .pick .t{min-width:0;overflow-wrap:anywhere}
 @media (prefers-reduced-motion:no-preference){.modal{animation:pop .16s ease-out}@keyframes pop{from{transform:translateY(8px);opacity:.6}}}
 </style>
 
@@ -931,8 +955,17 @@ function render(){
   if(dev.mini&&store.mode!=="loading"){vMini();return}
   if(store.mode==="loading"){$("#view").innerHTML=`<section class="panel"><p class="muted" style="margin:0">교무수첩을 불러오는 중이에요…</p></section>`;return}
   ({home:vHome,journal:vJournal,cal:vCal,ev:vEvents,memo:vMemo,lesson:vLesson,shop:vShop,budget:vBudget,school:vSchool,info:vInfo}[ui.tab]||vHome)();
-  applyLock();
+  applyTips();applyLock();
 }
+/* 회색 설명글 접기: 화면(창 제외)의 긴 안내 글은 접어 두고 맨 위 줄의 '도움말'을 누르면 펼친다. 버튼·입력 칸이 든 글은 건드리지 않는다. */
+const tipOpen=new Set();
+function applyTips(){const v=$("#view");if(!v)return;
+  const by=new Map();$$("p.small,span.small.faint",v).forEach(e=>{if(!(e.classList.contains("muted")||e.classList.contains("faint")))return;if(e.closest("label,button,.list,.empty,.chk,[data-notip],.sec-label"))return;
+    if(e.querySelector("button,a,input,select"))return;if(e.textContent.trim().length<24||!/요\.?|세요\.?/.test(e.textContent))return;
+    const h=$(".phead",e.closest(".panel")||v);if(!h)return;if(!by.has(h))by.set(h,[]);by.get(h).push(e)});
+  let i=0;by.forEach((els,h)=>{const k=lockKey()+":"+(i++);const on=tipOpen.has(k);const b=document.createElement("button");b.type="button";b.className="tipbtn";b.textContent="도움말";
+    const show=o=>{b.setAttribute("aria-expanded",o);els.forEach(e=>{e.classList.add("tiptxt");e.hidden=!o})};show(on);
+    b.addEventListener("click",e=>{e.stopPropagation();const o=!tipOpen.has(k);o?tipOpen.add(k):tipOpen.delete(k);show(o)});h.append(b)})}
 /* 실수 방지 잠금: 화면에서 바로 저장되는 입력 칸(규정 본문, 메모장, 예산 표, 도서목록 표 등)은 평소엔 잠겨 있고 '고치기'를 눌러야 바뀐다.
    고치는 동안 '고치기 전으로'를 누르면 고치기 시작한 때의 내용으로 돌아간다. 업무일지 메모·체크 표시는 자주 쓰는 칸이라 잠그지 않는다. */
 /* 긴 목록 쪽 나누기: .list 안의 항목이 PG_SIZE+2개를 넘으면 PG_SIZE개씩 쪽으로 나눈다. 화면·창 어디든 자동 적용. */
@@ -992,10 +1025,14 @@ function sectionize(root,prefix){
   let bi=0;bg.forEach((boxes,p)=>{bi++;if(boxes.length<4||!tallOf(p))return;p.dataset.boxd=1;secTabs(prefix+":g"+bi,boxes.map(b=>({name:$("h3",b).textContent.trim().slice(0,24),els:[b]})),p.classList.contains("memogrid")?p:boxes[0])});
 }
 let pgTimer=0;
-function pgScan(){clearTimeout(pgTimer);pgTimer=setTimeout(()=>{const v=$("#view");if(v){sectionize(v,"v:"+lockKey());paginate(v,"v:"+lockKey());capCells(v);weekPages(v)}const m=$("#modalRoot .modal");if(m)paginate(m,"m:"+(($("h2,h3",m)||{}).textContent||""))},0)}
+/* 폰: 작은 탭은 한 줄로 두고 옆으로 민다. 고른 탭이 보이게 옮기고, 더 있는 쪽 끝을 흐리게 */
+function segScroll(){$$(".seg").forEach(s=>{const f=()=>{const max=s.scrollWidth-s.clientWidth;s.classList.toggle("more-r",max>2&&s.scrollLeft<max-2);s.classList.toggle("more-l",max>2&&s.scrollLeft>2)};
+  if(!s.dataset.sg){s.dataset.sg=1;const c=$('[aria-pressed="true"]',s);if(c&&s.scrollWidth>s.clientWidth+2)s.scrollLeft=c.offsetLeft-s.offsetLeft-(s.clientWidth-c.offsetWidth)/2;s.addEventListener("scroll",f,{passive:true})}f()})}
+addEventListener("resize",segScroll);
+function pgScan(){clearTimeout(pgTimer);pgTimer=setTimeout(()=>{segScroll();const v=$("#view");if(v){sectionize(v,"v:"+lockKey());paginate(v,"v:"+lockKey());capCells(v);weekPages(v)}const m=$("#modalRoot .modal");if(m)paginate(m,"m:"+(($("h2,h3",m)||{}).textContent||""))},0)}
 new MutationObserver(pgScan).observe(document.getElementById("app"),{childList:true,subtree:true});
 new MutationObserver(pgScan).observe(document.getElementById("modalRoot"),{childList:true,subtree:true});
-const LOCK_SEL="#ruleBody,#freeMemo,#clubMemo,[data-bl],[data-balloc],[data-oin],[data-oia],[data-mga],[data-mg],[data-bk],[data-ex],[data-el],[data-hi],[data-hr],[data-scp],[data-mb]";
+const LOCK_SEL="#ruleBody,#freeMemo,#clubMemo,[data-bl],[data-balloc],[data-oin],[data-oia],[data-mga],[data-mg],[data-bk],[data-ex],[data-el],[data-hi],input[data-hr],[data-scp],[data-mb]";
 function lockKey(){return [ui.tab,{lesson:ui.lsub+(ui.ttm||""),info:ui.isub,memo:ui.memoSub,budget:ui.bsub,school:ui.scsub,shop:ui.ssub}[ui.tab]||"",ui.ay].join(":")}
 function applyLock(){
   const v=$("#view");if(!v)return;const k=lockKey();if(ui.lockOpen&&ui.lockOpen.k!==k)ui.lockOpen=null;
@@ -1003,8 +1040,8 @@ function applyLock(){
   if(!open){els.forEach(e=>{if(e.tagName==="SELECT"||e.type==="date"||e.type==="month"||e.type==="checkbox")e.disabled=true;else e.readOnly=true;e.classList.add("locked")});
     $$("button.x",v).forEach(b=>{b.disabled=true;b.classList.add("lockx")})}
   const bar=document.createElement("div");bar.className="lockbar"+(open?" open":"");
-  bar.innerHTML=open?`<span>✏️ <b>고치는 중</b> · 바꾼 내용은 바로 저장돼요.</span><span class="sp"></span><button type="button" class="btn ghost sm" data-lockcancel>고치기 전으로</button><button type="button" class="btn sm" data-lockdone>다 고쳤어요</button>`
-    :`<span>🔒 실수로 바뀌지 않게 <b>잠겨 있어요.</b> 내용을 바꾸거나 지우려면 '고치기'를 누르세요.</span><span class="sp"></span><button type="button" class="btn line sm" data-lockopen>고치기</button>`;
+  bar.innerHTML=open?`<span><b>고치는 중</b></span><span class="sp"></span><button type="button" class="btn ghost sm" data-lockcancel>고치기 전으로</button><button type="button" class="btn sm" data-lockdone>다 고쳤어요</button>`
+    :`<span>잠겨 있어요</span><button type="button" class="btn line sm" data-lockopen>고치기</button>`;
   v.prepend(bar);
 }
 document.addEventListener("click",e=>{
@@ -1093,7 +1130,7 @@ function journalCard(ds,opts={}){
     <div class="jgrid">
       <div style="min-width:0">
         ${carryHTML(ds)}<div class="cap">할 일</div>
-        <div class="tlist">${tasks.length?tasks.map(t=>taskRow(t,ds)).join(""):`<div class="empty">오늘 할 일을 적어 보세요. ⏱ 시간을 누르거나 시간표로 끌어다 놓으면 시간 칸이 생겨요.</div>`}</div>
+        <div class="tlist">${tasks.length?tasks.map(t=>taskRow(t,ds)).join(""):`<div class="empty">오늘 할 일을 적어 보세요. 적은 일을 누르면 시간과 마감일을 정할 수 있어요.</div>`}</div>
         <form class="tadd" data-add="${ds}">
           <select aria-label="분류" id="cat-${ds}"><option value="">분류</option>${cats.map(c=>`<option>${esc(c.name)}</option>`).join("")}</select>
           <input id="tin-${ds}" placeholder="할 일 추가" autocomplete="off"><button class="btn" type="submit">추가</button>
@@ -1114,10 +1151,10 @@ function taskTime(t){if(t.block)return `${hh(t.block.s)}–${hh(t.block.e)}`;if(
 function taskRow(t,ds){
   const sym={done:"✓",defer:"→",cancel:"✕"}[t.status]||"";
   const tt=taskTime(t);
-  const tm=t.status?(tt?`<span class="when num">${tt}</span>`:""):`<button type="button" class="when num ${tt?"set":""}" data-tset="${t.id}" aria-label="시간·마감 정하기">${tt||(t.due?"⏱":"⏱ 시간·마감")}</button>`;
+  const tm=t.status?(tt?`<span class="when num">${tt}</span>`:""):`<button type="button" class="when num ${tt?"set":"idle"}" data-tset="${t.id}" aria-label="시간·마감 정하기">${tt||"시간·마감"}</button>`;
   return `<div class="task s-${t.status||"none"}" draggable="${t.status?"false":"true"}" data-tid="${t.id}">
     <button type="button" class="cat" data-catcycle="${t.id}" style="${t.cat?catStyle(t.cat):"background:var(--sunk);color:var(--fg3)"}">${esc(t.cat||"분류")}</button>
-    <span class="t">${esc(t.text)}${movedNote(t,ds)}${dueChip(t,ds)}</span>${tm}
+    <span class="t">${t.status?esc(t.text):`<span class="tx" data-tset="${t.id}" title="누르면 시간·마감을 정해요">${esc(t.text)}</span>`}${movedNote(t,ds)}${dueChip(t,ds)}</span>${tm}
     <span data-statwrap="${t.id}"><button type="button" class="stat ${t.status}" data-stat="${t.id}" aria-label="상태 고르기">${sym}</button></span>
   </div>`;
 }
@@ -1370,16 +1407,29 @@ async function vJournal(){
 
 /* ===== 캘린더 ===== */
 function semEvents(ay){const s=sem(ay),L={s1:"1학기 개학식",summer:"여름방학식",s2:"2학기 개학식",winter:"겨울방학식"};return Object.keys(L).filter(k=>s[k]).map(k=>({date:s[k],name:L[k]}))}
+/* 폰 캘린더: 칸에는 점만 찍고, 고른 날의 일정은 달력 아래에 목록으로 보여 준다 */
+function calDayItems(ds,semEv){const o=[];
+  semEv.filter(x=>x.date===ds).forEach(x=>o.push({k:"sem",t:x.name}));
+  core.events.filter(e=>e.type!=="day"&&e.start<=ds&&(e.end||e.start)>=ds).forEach(e=>o.push({k:"ev",t:e.name,s:`${md(e.start)}~${md(e.end||e.start)}`,a:`data-ev="${e.id}"`}));
+  core.events.filter(e=>e.type==="day"&&e.start===ds).forEach(e=>o.push({k:"day",t:e.name,s:"하루 행사",a:`data-ev="${e.id}"`}));
+  core.promos.filter(p=>p.date===ds).forEach(p=>o.push({k:"ev",t:p.name,s:"홍보물",a:`data-promo="${p.id}"`}));
+  bookingsOn(ds).forEach(b=>o.push({k:"book",t:`${b.period} ${bookLabel(b)}`,s:b.coop?"협력":"예약",a:`data-cbook="${b.id}|${ds}"`}));
+  meetingsOn(ds).forEach(m=>o.push({k:"memo",t:m.title||"회의",s:"회의",a:`data-cmeet="${m.id}"`}));
+  (core.calMemos[ds]||[]).forEach(m=>o.push({k:"memo",t:m.text,s:"메모",a:`data-cmemo="${ds}|${m.id}"`}));
+  xcalOn(ds).forEach(x=>o.push({k:"memo",t:x.t,s:xcTime(x),a:`data-xc="${x.i}"`}));return o}
+if(window.matchMedia)matchMedia("(max-width:640px)").addEventListener("change",()=>{if(ui.tab==="cal"&&store.mode!=="loading"&&!$("#modalRoot").innerHTML)render()});
 function vCal(){
   const v=freshView();
   const [Y,M]=ui.calMonth.split("-").map(Number);
   const first=new Date(Y,M-1,1),last=new Date(Y,M,0);
   let wkStart=monday(first);if(first.getDay()===6)wkStart=addD(wkStart,7);if(first.getDay()===0)wkStart=addD(first,1);
   const semEv=[...semEvents(ayOf(first)),...semEvents(ayOf(first)-1)];
-  let html="";
+  let html="";const ph=PHONE();
+  if(ph&&(!ui.calSel||ui.calSel.slice(0,7)!==ui.calMonth))ui.calSel=ui.calMonth===ym(TODAY)?todayS:"";
   for(let w=wkStart;w<=last;w=addD(w,7)){
     const cols=[0,1,2,3,4].map(i=>ymd(addD(w,i)));
     const a=cols[0],b=cols[4];
+    if(ph){html+=`<div class="pwk">${cols.map(ds=>{const L=calDayItems(ds,semEv);const n=L.length;return `<button type="button" class="pday ${P(ds).getMonth()!==M-1?"out":""} ${ds===todayS?"today":""} ${isVac(ds)?"vac":""}" data-psel="${ds}" aria-pressed="${ds===ui.calSel}" aria-label="${md(ds)}${offName(ds)?" "+offName(ds):""} 일정 ${n}개"><span class="num ${offName(ds)?"off":""}">${P(ds).getDate()}</span><span class="pdots">${[...new Set(L.map(x=>x.k))].slice(0,4).map(k=>`<i class="k-${k}"></i>`).join("")}</span></button>`}).join("")}</div>`;continue}
     const bars=core.events.filter(e=>e.type!=="day"&&e.start<=b&&(e.end||e.start)>=a).sort((x,y)=>x.start<y.start?-1:1);
     // 줄 배치
     const lanes=[];const placed=bars.map(e=>{const s=Math.max(0,cols.findIndex(c=>c>=e.start)),en=cols.reduce((k,c,i)=>c<=(e.end||e.start)?i:k,0);let L=0;while(lanes[L]&&lanes[L].some(r=>!(en<r[0]||s>r[1])))L++;(lanes[L]=lanes[L]||[]).push([s,en]);return{e,s,en,L}});
@@ -1390,7 +1440,7 @@ function vCal(){
       <div class="dn" style="grid-column:${i+1};grid-row:1"><span class="num">${d.getDate()}</span>${offName(ds)?`<span class="hol">${offName(ds)}</span>`:""}</div>`});
     placed.forEach(p=>{g+=`<div class="bar" data-ev="${p.e.id}" style="grid-column:${p.s+1} / ${p.en+2};grid-row:${p.L+2}">${p.e.start>=a?`<span class="h l" data-hl="${p.e.id}"></span>`:""}${esc(p.e.name)}${(p.e.end||p.e.start)<=b?`<span class="h r" data-hr="${p.e.id}"></span>`:""}</div>`});
     cols.forEach((ds,i)=>{
-      let it="";
+      let it="";if(PHONE())return;
       semEv.filter(x=>x.date===ds).forEach(x=>it+=`<span class="it" style="background:var(--leaf-soft);color:var(--leaf)">${esc(x.name)}</span>`);
       core.events.filter(e=>e.type==="day"&&e.start===ds).forEach(e=>it+=`<button type="button" class="it day" data-ev="${e.id}">${esc(e.name)}</button>`);
       core.promos.filter(p=>p.date===ds).forEach(p=>it+=`<button type="button" class="it promo" data-promo="${p.id}"><small>홍보물</small>${esc(p.name)}</button>`);
@@ -1401,14 +1451,19 @@ function vCal(){
       g+=`<div class="items" style="grid-column:${i+1};grid-row:${nL+2}">${it}</div>`});
     html+=g+`</div>`;
   }
+  if(ph){const ds=ui.calSel,L=ds?calDayItems(ds,semEv):[];
+    html+=`<div class="pkey">${[["ev","행사"],["day","하루 행사"],["book","도서관 예약"],["memo","메모·회의"]].map(x=>`<span><i class="k-${x[0]}"></i>${x[1]}</span>`).join("")}</div>
+     ${ds?`<div class="pdlist"><div class="row" style="justify-content:space-between"><b>${md(ds)}${offName(ds)?` · ${esc(offName(ds))}`:""}</b><button type="button" class="btn ghost sm" data-day="${ds}">+ 넣기</button></div>
+      ${L.map(x=>`<${x.a?`button type="button" ${x.a}`:"div"} class="pick"><i class="k-${x.k}"></i><span class="t">${esc(x.t)}</span>${x.s?`<span class="small faint" style="margin-left:auto;flex:none">${esc(x.s)}</span>`:""}</${x.a?"button":"div"}>`).join("")||`<div class="small faint">일정이 없어요.</div>`}</div>`:`<div class="small faint" style="text-align:center;padding:6px">날짜를 누르면 그날 일정이 보여요.</div>`}`}
   v.innerHTML=`<div class="grid-main"><section class="panel">
     <div class="phead"><div class="row"><button class="circbtn" data-cm="-1" type="button" aria-label="이전 달">‹</button><h2 style="font-size:22px">${Y}년 ${M}월</h2><button class="circbtn" data-cm="1" type="button" aria-label="다음 달">›</button><button class="btn line sm" data-cm="0" type="button">오늘</button></div>
-    <span class="small faint">날짜를 누르면 행사·메모·홍보물을 넣어요. 막대 양끝을 끌면 기간이 바뀌어요.</span></div>
+    ${ph?"":`<span class="small faint">날짜를 누르면 행사·메모·홍보물을 넣어요. 막대 양끝을 끌면 기간이 바뀌어요.</span>`}</div>
     <div class="cal"><div class="calhead"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span></div>${html}</div></section>
     <div class="stack">${monthTodoCard(ui.calMonth)}</div></div>`;
   bindMonthTodos(v);
   v.addEventListener("click",e=>{
     if(e.target.closest(".h"))return;
+    const ps=e.target.closest("[data-psel]");if(ps){const ds=ps.dataset.psel;ui.calSel=ds;if(ds.slice(0,7)!==ui.calMonth)ui.calMonth=ds.slice(0,7);render();return}
     const cm=e.target.closest("[data-cm]");if(cm){const n=+cm.dataset.cm;ui.calMonth=n===0?ym(TODAY):ym(new Date(Y,M-1+n,1));render();return}
     const ev=e.target.closest("[data-ev]");if(ev){openEvent(core.events.find(x=>x.id===ev.dataset.ev));return}
     const pr=e.target.closest("[data-promo]");if(pr){openPromo(core.promos.find(x=>x.id===pr.dataset.promo));return}
@@ -1546,16 +1601,18 @@ function vEvents(){
   const sub=ui.evSub;
   let inner="";
   if(sub==="ev"){
-    inner=AY_MONTHS.map((m,mi)=>{const k=ym(ayMonthDate(ui.ay,m));
+    const noEv=[];const mons=AY_MONTHS.map((m,mi)=>{const k=ym(ayMonthDate(ui.ay,m));
       const evs=core.events.filter(e=>evMonth(e)===k).sort((a,b)=>a.start<b.start?-1:1);
       const sum=evs.reduce((s,e)=>s+(Number(e.budget)||0),0);
       const pk=ym(ayMonthDate(ui.ay-1,m));const prev=core.events.filter(e=>evMonth(e)===pk&&!core.events.some(x=>x.from===e.id)).sort((a,b)=>a.start<b.start?-1:1);
-      return `<div class="mon ${evs.length||prev.length?"":"none"}"><div class="monhead"><h3>${m}월</h3><button class="btn ghost sm" data-addev="${k}" type="button">+ ${m}월 행사 추가</button><span class="sum num">${evs.length}개 행사 · 예산 ${won(sum)}</span></div>
+      if(!evs.length&&!prev.length){noEv.push([m,k]);return""}
+      return `<div class="mon"><div class="monhead"><h3>${m}월</h3><button class="btn ghost sm" data-addev="${k}" type="button">+ ${m}월 행사 추가</button><span class="sum num">${evs.length}개 행사${sum?` · 예산 ${won(sum)}`:""}</span></div>
       ${prev.length?`<div class="lastyear"><b>작년 ${m}월 행사</b>${prev.map(e=>`<span class="row" style="gap:4px;flex-wrap:nowrap"><span>${esc(e.name)}</span><button class="btn sm" data-evagain="${e.id}" type="button">올해도</button></span>`).join("")}${prev.length>1?`<button class="linkbtn" data-evagainall="${pk}" type="button">모두 가져오기</button>`:""}</div>`:""}
       ${evs.length?`<div class="cards">${evs.map(e=>{const pr=e.prep.length?Math.round(e.done.length/e.prep.length*100):100;
         return `<button type="button" class="ecard" data-ev="${e.id}">${e.poster?`<img class="poster" src="${esc(e.poster)}" alt="">`:`<div class="ph"><span class="k">함박꽃북토리 행사</span><span class="n">${esc(e.name)}</span><span class="k num">${e.type==="day"?md(e.start):weekLabel(P(e.start))}</span></div>`}
         <div class="meta"><b>${esc(e.name)}</b><span class="small faint">${evWhen(e)}</span><div class="prog" title="준비 ${pr}%"><span style="width:${pr}%"></span></div>
         <div class="chips">${evRange(e)[1]<todayS?(postLeft(e)?`<span class="chip" style="background:var(--warn-soft);color:var(--warn);border:0;font-weight:700">정리 남음 ${postLeft(e)}</span>`:`<span class="chip on">정리 끝</span>`):(evRemain(e).map(p=>`<span class="chip todo">${esc(p)}</span>`).join("")||`<span class="chip on">준비 끝</span>`)}${e.pub?`<span class="chip" style="background:var(--accent-soft);color:var(--accent-deep);border:0">🌐 공개</span>`:""}${e.post&&e.post.students?`<span class="chip num">${e.post.students}명</span>`:""}</div></div></button>`}).join("")}</div>`:""}</div>`}).join("");
+    inner=(noEv.length?`<div class="noev"><span class="small faint">행사 없는 달</span>${noEv.map(([m,k])=>`<button type="button" class="${k===ym(TODAY)?"cur":""}" data-addev="${k}" aria-label="${m}월 행사 추가">+ ${m}월</button>`).join("")}</div>`:"")+mons;
   }else if(sub==="prog"){
     const progs=core.settings.programs;
     inner=progs.length?progs.map(p=>{const rows=AY_MONTHS.map(m=>{const k=ym(ayMonthDate(ui.ay,m));const pm=((core.pmonths[p.id]||{})[k])||{};const cur=k===ym(TODAY);
@@ -1898,7 +1955,7 @@ function vLesson(){
        return `<td><div class="libcell">${t?`<button type="button" class="ttin ttbtn ttcell on" data-ttedit="${esc(k)}" aria-label="${dn} ${esc(p.name)} 내 수업 ${esc(t)}">${esc(t)}<small class="${sf.from||sf.to?"":"warnc"}">${sf.from||sf.to?`${sf.from?mdS(sf.from):""}~<wbr>${sf.to?mdS(sf.to):""}`:"기간 없음"}</small></button>`:""}
         ${bs.map(b=>`<button type="button" class="ttin ttlib on" data-book="${b.id}" aria-label="${dn} ${esc(p.name)} 도서관 이용 ${esc(bookLabel(b))}">${esc(b.cls||bookLabel(b))}${b.date>libAsOf()?`<small>${mdS(b.date)}~</small>`:b.until?`<small>~${mdS(b.until)}</small>`:""}</button>`).join("")}
         ${t||bs.length?"":`<button type="button" class="ttin ttlib" data-ttadd="${esc(k)}" aria-label="${dn} ${esc(p.name)} 넣기">+</button>`}</div></td>`}).join("")}</tr>`).join("")}</tbody></table></div>
-     <p class="small faint" style="margin:0"><b style="color:var(--lesson)">■</b> 내 수업 <b style="color:var(--warn)">■</b> 도서관 이용 · 칸을 누르면 고치고, 빈 칸을 누르면 둘 중 무엇을 넣을지 골라요. 이미 찬 칸에 다른 종류를 더 넣으려면 위에서 '내 수업'이나 '도서관 이용 시간'으로 바꿔서 넣어요.</p>
+     <div class="small faint"><b style="color:var(--lesson)">■</b> 내 수업 <b style="color:var(--warn)">■</b> 도서관 이용</div><p class="small faint" style="margin:0">칸을 누르면 고치고, 빈 칸을 누르면 둘 중 무엇을 넣을지 골라요. 이미 찬 칸에 다른 종류를 더 넣으려면 위에서 '내 수업'이나 '도서관 이용 시간'으로 바꿔서 넣어요.</p>
      ${noP?`<div class="saveerr" style="background:var(--warn-soft);color:var(--fg)"><span class="small"><b>기간을 안 정한 내 수업이 ${noP}칸 있어요.</b> 학년도 내내 매주 달력에 들어가요. 칸을 눌러 기간을 정하세요.</span></div>`:""}`;
   }else if(sub==="tt"&&ui.ttm==="lib"){
     const a=libAsOf();
@@ -1939,7 +1996,7 @@ function vLesson(){
          return it.sort((x,y)=>x[0]-y[0]||x[1]-y[1]).map(x=>x[2]).join("")})()}
        ${note?`<span class="it memo">${esc(note)}</span>`:""}</div>`});g+=`</div>`}
     inner=`<div class="phead" style="margin:0"><div class="row"><button class="circbtn" data-lcm="-1" type="button" aria-label="이전 달">‹</button><h3 style="font-size:20px">${Y}년 ${M}월</h3><button class="circbtn" data-lcm="1" type="button" aria-label="다음 달">›</button></div>
-     <span class="small faint"><b style="color:var(--lesson)">■</b> 내 수업 <b style="color:var(--warn)">■</b> 도서관 이용 · 수업을 누르면 차시 기록, 이번 시간만 빼기(✕), 다른 날로 옮기기(↪)를 해요. 빈 곳을 누르면 보강·임시 수업(＋)을 넣거나 그날 메모를 적어요.</span></div>
+     <div class="small faint"><b style="color:var(--lesson)">■</b> 내 수업 <b style="color:var(--warn)">■</b> 도서관 이용</div><span class="small faint">수업을 누르면 차시 기록, 이번 시간만 빼기(✕), 다른 날로 옮기기(↪)를 해요. 빈 곳을 누르면 보강·임시 수업(＋)을 넣거나 그날 메모를 적어요.</span></div>
      <div class="cal"><div class="calhead"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span></div>${g}</div>
      <div class="row small faint"><span class="chip" style="background:var(--lesson-soft);border:0">내 수업</span><span class="chip" style="background:var(--warn-soft);border:0">도서관 이용</span></div>`;
   }else if(sub==="plan"){
@@ -2421,7 +2478,7 @@ function vBudget(){
     const g=MG(y);ensureMagItem(y);const it=y.ops.items.find(i=>i.name==="정기간행물");const used=magSpend(y).reduce((a,x)=>a+num(x.amount),0);const plan=g.items.reduce((a,x)=>a+num(x.price),0);const rem=num(it&&it.alloc)-used;
     inner=`<p class="small muted" style="margin:0">정기간행물(잡지·신문)은 <b>도서관운영비의 '정기간행물' 세부 항목</b>에서 나가요. 품의일을 넣은 구독은 도서관운영비 사용액과 품의 목록에 자동으로 들어가요.</p>
      <div class="tiles">${[["운영비 '정기간행물' 배정",won(it&&it.alloc)],["품의한 구독료",won(used)],["남은 돈",won(rem)]].map(t=>`<div class="tile"><span class="small muted">${t[0]}</span><b class="num" style="font-size:16px">${t[1]}</b></div>`).join("")}</div>
-     <span class="small faint num">구독 ${g.items.length}종 · 구독료 합계 ${won(plan)}${plan!==used?` (품의 전 ${won(plan-used)})`:""} · 배정액은 도서관운영비 → 세부 항목에서 바꿔요.</span>
+     <span class="small faint num" data-notip>구독 ${g.items.length}종 · 구독료 합계 ${won(plan)}${plan!==used?` (품의 전 ${won(plan-used)})`:""} · 배정액은 도서관운영비 → 세부 항목에서 바꿔요.</span>
      <div style="overflow-x:auto"><table class="dtab" style="min-width:720px"><thead><tr><th>간행물</th><th>구독 시작</th><th>구독 끝</th><th style="text-align:right">구독료</th><th>품의일</th><th>메모</th><th></th></tr></thead><tbody>
       ${g.items.map(x=>`<tr${x.end&&x.end<todayS?' style="opacity:.6"':""}><td><input data-mg="${x.id}|name" value="${esc(x.name)}" style="padding:4px 8px;min-width:120px" aria-label="간행물"></td><td><input type="date" data-mg="${x.id}|start" value="${esc(x.start)}" style="padding:4px 6px" aria-label="구독 시작"></td><td><input type="date" data-mg="${x.id}|end" value="${esc(x.end)}" style="padding:4px 6px" aria-label="구독 끝"></td>
        <td style="text-align:right"><input type="number" inputmode="numeric" data-mg="${x.id}|price" value="${esc(x.price)}" style="width:110px;text-align:right;padding:4px 8px" aria-label="구독료"></td><td><input type="date" data-mg="${x.id}|paid" value="${esc(x.paid)}" style="padding:4px 6px" aria-label="품의일"></td><td><input data-mg="${x.id}|memo" value="${esc(x.memo)}" placeholder="월간, 업체 등" style="padding:4px 8px" aria-label="메모"></td><td><button type="button" class="x" data-mgdel="${x.id}" aria-label="지우기">×</button></td></tr>`).join("")||`<tr><td colspan="7" class="empty">구독하는 잡지·신문을 적어 두세요. 구독이 끝난 줄은 흐리게 보여요.</td></tr>`}</tbody></table></div>
