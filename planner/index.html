@@ -684,10 +684,12 @@ function histSnap(){return{core:JSON.stringify(core),j:Object.fromEntries(Object
 function histSame(a,b){return a.core===b.core&&Object.keys(a.j).every(k=>b.j[k]===undefined||a.j[k]===b.j[k])}
 function histCommit(){clearTimeout(hist.t);hist.t=0;const cur=histSnap();if(Date.now()<hist.mute||!hist.last){hist.last=cur;return}if(histSame(hist.last,cur)){hist.last=cur;return}
   hist.undo.push(hist.last);if(hist.undo.length>40)hist.undo.shift();hist.redo=[];hist.last=cur;histBtn()}
+/* 되돌리거나 백업을 불러와도 구글에 보낸 기록은 지금 것을 지킨다(안 그러면 구글에 남은 일정을 못 지움) */
+function gKeep(o){const g=core.xcal&&core.xcal.gs;if(g)(o.xcal=o.xcal||{}).gs=g;return o}
 function histRecord(){clearTimeout(hist.t);hist.t=setTimeout(histCommit,500)}
 function histReset(){clearTimeout(hist.t);hist.undo=[];hist.redo=[];hist.last=null;setTimeout(()=>{hist.last=histSnap();histBtn()},700)}
 function histBtn(){const b=$("#openUndo");if(b){b.disabled=!hist.undo.length;b.style.opacity=hist.undo.length?"1":".45"}}
-function histApply(snap){hist.mute=Date.now()+1000;mergeCore(JSON.parse(snap.core));persist("core");
+function histApply(snap){hist.mute=Date.now()+1000;mergeCore(gKeep(JSON.parse(snap.core)));persist("core");
   Object.keys(snap.j).forEach(k=>{if(JSON.stringify(journals[k])!==snap.j[k]){journals[k]=JSON.parse(snap.j[k]);persist("j-"+k)}});
   closeModal();render();setTimeout(()=>{hist.last=histSnap();histBtn()},900)}
 function histUndo(){if(hist.t)histCommit();if(!hist.undo.length){toast("되돌릴 게 없어요");return}hist.redo.push(histSnap());histApply(hist.undo.pop());histToast("되돌렸어요",true)}
@@ -905,7 +907,7 @@ document.addEventListener("click",async e=>{const r=e.target.closest("[data-trre
 function showUndo(snap){
   undoSnap=snap;$$(".toast.undo").forEach(x=>x.remove());clearTimeout(undoTimer);
   const d=document.createElement("div");d.className="toast undo";d.innerHTML=`지웠어요 <span style="opacity:.7;font-size:12px">(휴지통에 30일 보관)</span> <button type="button" class="undobtn">되돌리기</button>`;document.body.appendChild(d);
-  $(".undobtn",d).addEventListener("click",()=>{if(!undoSnap)return;const sj=JSON.parse(undoSnap.j);mergeCore(JSON.parse(undoSnap.core));persist("core");
+  $(".undobtn",d).addEventListener("click",()=>{if(!undoSnap)return;const sj=JSON.parse(undoSnap.j);mergeCore(gKeep(JSON.parse(undoSnap.core)));persist("core");
     Object.keys(sj).forEach(k=>{if(JSON.stringify(sj[k])!==JSON.stringify(journals[k])){journals[k]=sj[k];persist("j-"+k)}});undoSnap=null;d.remove();closeModal();render();toast("되돌렸어요")});
   undoTimer=setTimeout(()=>{d.remove();undoSnap=null},6000);
 }
@@ -1474,7 +1476,7 @@ function vCal(){
      ${ds?`<div class="pdlist"><div class="row" style="justify-content:space-between"><b>${md(ds)}${offName(ds)?` · ${esc(offName(ds))}`:""}</b><button type="button" class="btn ghost sm" data-day="${ds}">+ 넣기</button></div>
       ${L.map(x=>`<${x.a?`button type="button" ${x.a}`:"div"} class="pick"><i class="k-${x.k}"></i><span class="t">${esc(x.t)}</span>${x.s?`<span class="small faint" style="margin-left:auto;flex:none">${esc(x.s)}</span>`:""}</${x.a?"button":"div"}>`).join("")||`<div class="small faint">일정이 없어요.</div>`}</div>`:`<div class="small faint" style="text-align:center;padding:6px">날짜를 누르면 그날 일정이 보여요.</div>`}`}
   v.innerHTML=`<div class="grid-main"><section class="panel">
-    <div class="phead"><div class="row"><button class="circbtn" data-cm="-1" type="button" aria-label="이전 달">‹</button><h2 style="font-size:22px">${Y}년 ${M}월</h2><button class="circbtn" data-cm="1" type="button" aria-label="다음 달">›</button><button class="btn line sm" data-cm="0" type="button">오늘</button></div>
+    <div class="phead"><div class="row"><button class="circbtn" data-cm="-1" type="button" aria-label="이전 달">‹</button><h2 style="font-size:22px">${Y}년 ${M}월</h2><button class="circbtn" data-cm="1" type="button" aria-label="다음 달">›</button><button class="btn line sm" data-cm="0" type="button">오늘</button>${gUsed()?`<button class="btn ghost sm" data-gsync type="button">구글과 맞추기</button>`:""}</div>
     ${ph?"":`<span class="small faint">날짜를 누르면 행사·메모·홍보물을 넣어요. 막대 양끝을 끌면 기간이 바뀌어요.</span>`}</div>
     <div class="cal"><div class="calhead"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span></div>${html}</div></section>
     <div class="stack">${monthTodoCard(ui.calMonth)}</div></div>`;
@@ -1635,7 +1637,7 @@ function openEvent(ev){
     e.post.classes=g("e-pcls")??e.post.classes;e.post.students=g("e-pstu")??e.post.students;e.post.improve=g("e-pimp")??e.post.improve;
     e.name=g("e-name")??e.name;e.content=g("e-content")??"";{const pb=document.getElementById("e-pub");if(pb)e.pub=pb.checked;const pp=document.getElementById("e-pposter");if(pp)e.pubPoster=pp.checked;e.pubTarget=g("e-ptarget")??e.pubTarget;e.pubTime=g("e-ptime")??e.pubTime;e.pubPlace=g("e-pplace")??e.pubPlace;e.pubDesc=g("e-pdesc")??e.pubDesc}e.budget=g("e-budget")??"";e.prize=g("e-prize")??"";e.material=g("e-mat")??e.material;e.qty=g("e-qty")??"";e.result=g("e-result")??"";
     if(e.type==="day"){const v=g("e-day");if(v){e.start=e.end=v}}else{const s=g("e-s"),en=g("e-e");if(s)e.start=s;if(en)e.end=en<e.start?e.start:en}};
-  const m=modal(isNew?"행사 추가":"행사 수정",body(),`${isNew?"":`<button class="btn danger" data-del type="button">삭제</button><button class="btn ghost" data-gpush="${ev.id}" type="button">${ev.gcal?"구글에 보냄 ✓":"구글 캘린더에 넣기"}</button>`}<span class="sp"></span><button class="btn ghost" data-close type="button">닫기</button><button class="btn" data-ok type="button">저장</button>`);
+  const m=modal(isNew?"행사 추가":"행사 수정",body(),`${isNew?"":`<button class="btn danger" data-del type="button">삭제</button><button class="btn ghost" data-gpush="${ev.id}" type="button">${ev.gcal||gSentEv(ev)?"구글에 보냄 ✓":"구글 캘린더에 넣기"}</button>`}<span class="sp"></span><button class="btn ghost" data-close type="button">닫기</button><button class="btn" data-ok type="button">저장</button>`);
   const redraw=()=>{keep();const sc=$(".mb",m).scrollTop;$(".mb",m).innerHTML=body();$(".mb",m).scrollTop=sc};
   bindPoster(m,e,redraw);bindEx(m,e,redraw,xo);
   m.addEventListener("change",x=>{const t=x.target,dd=t.dataset;if(dd.ets==null&&dd.ete==null&&dd.etd==null&&dd.etn==null&&dd.etp==null)return;const T=e.times=e.times||[];
@@ -3260,7 +3262,7 @@ async function keepPrev(){const snap=await buildBackup();const txt=JSON.stringif
 async function doImport(o){
   if(!o)return;try{o=await importAssetsInto(o)}catch(e){toast("첨부 파일을 옮기지 못했어요");return}await keepPrev();
   const months=new Set([...Object.keys(journals),...Object.keys(o.journals||{})]);
-  mergeCore(o.core);persist("core");
+  mergeCore(gKeep(o.core));persist("core");
   months.forEach(k=>{journals[k]=(o.journals||{})[k]?JSON.parse(JSON.stringify(o.journals[k])):{days:{}};persist("j-"+k)});
   pendingImport=null;closeModal();render();toast("백업 내용으로 바꿨어요");
 }
@@ -3270,7 +3272,7 @@ async function undoImport(){
   if(!snap){try{const t=localStorage.getItem("hb-restore-prev");if(t)snap=JSON.parse(t)}catch(e){}}
   if(!snap){toast("되돌릴 복원 기록이 없어요");return}
   const months=new Set([...Object.keys(journals),...Object.keys(snap.journals||{})]);
-  mergeCore(snap.core);persist("core");months.forEach(k=>{journals[k]=(snap.journals||{})[k]||{days:{}};persist("j-"+k)});
+  mergeCore(gKeep(snap.core));persist("core");months.forEach(k=>{journals[k]=(snap.journals||{})[k]||{days:{}};persist("j-"+k)});
   closeModal();render();toast("복원하기 전 상태로 되돌렸어요");
 }
 
@@ -3732,7 +3734,7 @@ document.addEventListener("change",e=>{const t=e.target,d=t.dataset;
 });
 
 /* ===== 다른 캘린더 (구글 캘린더 불러오기 · .ics 파일 가져오기 · 수첩 행사를 구글로 보내기) =====
-   core.xcal={src:[{id,kind:"google"|"ics",name,cal,color,on,at,n}],ev:[{i,src,t,d,e,a,b,l,u}],auto:false,pushCal:""}
+   core.xcal={src:[{id,kind:"google"|"ics",name,cal,color,on,at,n}],ev:[{i,src,t,d,e,a,b,l,u}],auto,gs:{보내기 설정과 보낸 기록}}
    d/e: 시작·끝 날짜, a/b: 시작·끝 분(하루 종일이면 없음), l: 장소, u: 링크. 계정에는 p-xcal 문서로 따로 저장한다. */
 const XC=()=>{core.xcal=core.xcal||{};const x=core.xcal;x.src=x.src||[];x.ev=x.ev||[];x.gcals=x.gcals||[];return x};
 const XC_COL=["#3a74c4","#3f8a5c","#d8722c","#7d57c2","#c94a72","#2a9d9b","#8a6d3b"];
@@ -3749,7 +3751,7 @@ function xcNewSrc(kind,name,extra){const x=XC();return Object.assign({id:uid(),k
 function openXc(i){const x=XC().ev.find(e=>e.i===i);if(!x)return;const s=xcSrc(x.src)||{};
   const m=modal(x.t||"(제목 없음)",`<div class="stack" style="gap:6px"><div class="row small"><span class="swatch" style="background:${s.color||"#999"}"></span><b>${esc(s.name||"다른 캘린더")}</b><span class="faint">${s.kind==="google"?"구글 캘린더":"가져온 파일"}</span></div>
     <div class="small">${md(x.d)}${x.e&&x.e!==x.d?" ~ "+md(x.e):""} · ${xcTime(x)}</div>${x.l?`<div class="small muted">📍 ${esc(x.l)}</div>`:""}
-    <p class="small faint" style="margin:0">다른 캘린더에서 가져온 일정이라 여기서는 고칠 수 없어요. ${s.kind==="google"?"구글 캘린더에서 고친 뒤 설정 → 캘린더 연동에서 '새로 불러오기'를 눌러 주세요.":"원래 캘린더에서 고친 뒤 파일을 다시 가져와 주세요."}</p>
+    <p class="small faint" style="margin:0">다른 캘린더에서 가져온 일정이라 여기서는 고칠 수 없어요. ${s.kind==="google"?"구글 캘린더에서 고친 뒤 설정 → 캘린더 연동에서 '지금 맞추기'를 눌러 주세요.":"원래 캘린더에서 고친 뒤 파일을 다시 가져와 주세요."}</p>
     ${x.u?`<a class="btn ghost sm" href="${esc(x.u)}" target="_blank" rel="noopener" style="align-self:flex-start;text-decoration:none">구글 캘린더에서 열기 ↗</a>`:""}</div>`,
    `<button class="btn ghost" data-xcto="${x.d}" type="button">업무일지 할 일로 적기</button><span class="sp"></span><button class="btn" data-close type="button">닫기</button>`);
   m.addEventListener("click",async e=>{if(!e.target.closest("[data-xcto]"))return;await loadJournal(x.d.slice(0,7));const j=jday(x.d);
@@ -3803,91 +3805,201 @@ async function xcImportFiles(files){const msgs=[];
     catch(e){console.warn(e);msgs.push(`${f.name}: 읽지 못했어요`)}}
   persist("core");return msgs}
 
-/* --- 구글 캘린더 (claude.ai에 연결한 Google Calendar 커넥터 사용) --- */
-const GSV="Google Calendar";
-async function gMcp(){if(store.mcpP===undefined)store.mcpP=(window.claude&&claude.use)?claude.use("mcp").catch(()=>null):Promise.resolve(null);return store.mcpP}
-function gErrMsg(e,write){const c=e&&e.code;
-  if(c==="no_mcp"||c==="not_granted"||c==="capability_disabled"||c==="capability_removed")return"구글 캘린더 연결은 다음 단계에서 다시 붙일 예정이에요. 지금은 아래 .ics 파일 가져오기를 써 주세요.";
-  if(c==="server_not_connected"||c==="server_not_found")return"claude.ai 설정 → 커넥터에서 Google Calendar를 연결한 뒤 다시 눌러 주세요.";
-  if(c==="needs_reauth")return"구글 연결이 만료됐어요. claude.ai 설정 → 커넥터에서 Google Calendar를 다시 연결해 주세요.";
-  if(c==="not_in_manifest"||c==="approval_required"||c==="consent_required")return"구글 캘린더 사용을 허용하지 않았어요. 다시 누르면 다시 물어봐요.";
-  if(c==="selection_required")return"구글 캘린더 연결이 여러 개예요. 뜨는 창에서 하나를 골라 주세요.";
-  if(c==="blocked_by_policy")return"조직 정책으로 구글 캘린더 사용이 막혀 있어요.";
-  if(c==="tool_error")return"구글 캘린더가 요청을 거절했어요: "+String(e.message||"").slice(0,120);
-  if(c==="server_unavailable"||c==="upstream_error"||c==="rate_limited")return write?"구글 캘린더가 응답하지 않았어요. 들어갔는지 구글 캘린더에서 먼저 확인해 주세요.":"구글 캘린더가 잠깐 응답하지 않아요. 잠시 뒤 다시 눌러 주세요.";
-  return"구글 캘린더와 연결하지 못했어요."+(e&&e.message?" ("+String(e.message).slice(0,80)+")":"")}
-async function gCall(tool,input){const m=await gMcp();if(!m)throw{code:"no_mcp"};const r=await m.callTool(GSV,tool,input,{cache:false});return r&&r.payload!==undefined?r.payload:r}
-async function gCalendars(){const p=await gCall("list_calendars",{pageSize:100});const cs=((p&&p.calendars)||[]).map(c=>({id:c.id,name:c.summary||c.id}));XC().gcals=cs;persist("core");return cs}
-function gWhen(o){if(!o)return null;if(o.date)return{d:o.date,a:null};if(o.dateTime){const dt=new Date(o.dateTime);if(isNaN(dt))return null;return{d:ymd(dt),a:dt.getHours()*60+dt.getMinutes(),ms:dt.getTime()}}return null}
+/* --- 구글 캘린더 (Firebase 구글 로그인에 캘린더 권한을 더해 Calendar API를 직접 부름. 비밀 키 없음) ---
+   권한 세 가지: 캘린더 목록 읽기 / 일정 읽기 / 이 수첩이 만든 캘린더만 쓰기 → 원래 있던 구글 일정은 고치거나 지울 수 없다.
+   보내기: core.xcal.gs={on,cal,lead,opt:{ev,doc,memo,task},old,sent:{일정번호:"해시|날짜"},at}. 수첩이 원본이고, 바뀐 것만 '교무수첩 (자동)' 캘린더에 반영한다.
+   허용은 한 번에 약 1시간. 그 뒤에는 버튼을 누를 때 구글 창이 잠깐 떴다 닫힌다. */
+const G_SCOPES=["calendar.calendarlist.readonly","calendar.events.readonly","calendar.app.created"].map(s=>"https://www.googleapis.com/auth/"+s);
+const G_API="https://www.googleapis.com/calendar/v3",G_MARK="hambak-planner-sync",G_KEY="hb-gtok";
+let gTok=null,gBusy=false;
+const GS=()=>{const x=XC();const g=x.gs=x.gs||{};g.opt=Object.assign({ev:true,doc:true,memo:true,task:false},g.opt||{});g.sent=g.sent||{};if(g.lead==null)g.lead=10;return g};
+const gUser=()=>window.FB&&FB.auth.currentUser;
+function gToken(){const u=gUser();if(!u)return"";if(!gTok){try{gTok=JSON.parse(sessionStorage.getItem(G_KEY)||"null")}catch(e){}}
+  return gTok&&gTok.uid===u.uid&&gTok.till>Date.now()?gTok.t:""}
+function gForget(){gTok=null;try{sessionStorage.removeItem(G_KEY)}catch(e){}}
+if(window.FB)FB.auth.onAuthStateChanged(u=>{if(!u)gForget()});
+/* 버튼을 누른 바로 그 순간에 불러야 팝업이 막히지 않는다 */
+async function gAuth(){if(gToken())return;const u=gUser();if(!u)throw{code:"no_login"};
+  const p=new firebase.auth.GoogleAuthProvider();G_SCOPES.forEach(s=>p.addScope(s));if(u.email)p.setCustomParameters({login_hint:u.email});
+  const r=await u.reauthenticateWithPopup(p);const t=r&&r.credential&&r.credential.accessToken;if(!t)throw{code:"no_token"};
+  gTok={t,uid:u.uid,till:Date.now()+55*60000};try{sessionStorage.setItem(G_KEY,JSON.stringify(gTok))}catch(e){}}
+/* 저장하되 Ctrl+Z 되돌리기 목록에는 남기지 않는다 */
+function gSave(){if(hist.t)histCommit();hist.mute=Math.max(hist.mute,Date.now()+900);persist("core")}
+const gWait=ms=>new Promise(r=>setTimeout(r,ms));
+async function gApi(method,path,q,body){
+  for(let k=0;;k++){const t=gToken();if(!t)throw{code:"expired"};let r;
+    try{r=await fetch(G_API+path+(q?"?"+new URLSearchParams(q):""),{method,headers:Object.assign({Authorization:"Bearer "+t},body?{"Content-Type":"application/json"}:{}),body:body?JSON.stringify(body):undefined})}catch(e){throw{code:"net"}}
+    if(r.ok)return r.status===204?null:r.json().catch(()=>null);
+    let er={};try{er=(await r.json()).error||{}}catch(e){}
+    const why=[...(er.errors||[]).map(x=>x.reason),...(er.details||[]).map(x=>x.reason),er.status].filter(Boolean).join(" ");
+    if((r.status===429||r.status>=500||/rateLimit|userRateLimit/i.test(why))&&k<3){await gWait(800*2**k);continue}
+    if(r.status===401){gForget();throw{code:"expired"}}
+    if(r.status===403&&/accessNotConfigured|SERVICE_DISABLED/i.test(why))throw{code:"api_off"};
+    if(r.status===403&&/insufficient|SCOPE/i.test(why)){gForget();throw{code:"scope"}}
+    throw{code:"http",status:r.status,message:er.message||""}}}
+const G_ADMIN="https://console.cloud.google.com/";
+function gErrMsg(e){const c=String(e&&e.code||"");
+  if(c==="no_login")return"구글 로그인이 되어 있어야 쓸 수 있어요.";
+  if(c==="expired")return"구글 연결 시간이 지났어요. 버튼을 한 번 더 눌러 주세요.";
+  if(c==="net")return"인터넷 연결을 확인하고 다시 눌러 주세요.";
+  if(c==="busy")return"지금 맞추는 중이에요. 잠시만 기다려 주세요.";
+  if(c==="api_off")return"구글에서 캘린더 기능이 아직 꺼져 있어요. 아래 '처음 한 번 구글 설정'의 1번을 하고 몇 분 뒤 다시 눌러 주세요.";
+  if(c==="scope")return"캘린더 허용이 덜 됐어요. 다시 눌러서, 구글 창에 나오는 네모 칸을 모두 체크해 주세요.";
+  if(/popup-blocked/.test(c))return"팝업이 막혔어요. 주소창 오른쪽에서 팝업을 허용하고 다시 눌러 주세요.";
+  if(/popup-closed|cancelled-popup|user-cancelled/.test(c))return"구글 창이 닫혀서 연결하지 못했어요. '액세스 차단됨'이 나왔다면 아래 '처음 한 번 구글 설정'의 2번을 해 주세요.";
+  if(/user-mismatch/.test(c))return"수첩에 로그인한 계정과 다른 구글 계정을 골랐어요. 같은 계정으로 다시 해 주세요.";
+  if(c==="http"&&e.status===404)return"구글에서 그 캘린더를 찾지 못했어요. 지웠거나 공유가 풀렸는지 확인해 주세요.";
+  return"구글 캘린더와 연결하지 못했어요."+(e&&(e.message||c)?" ("+String(e.message||c).slice(0,100)+")":"")}
+const gStop=e=>/^(expired|net|api_off|scope|no_login)$/.test(e&&e.code||"");
+const gPath=(cal,id)=>`/calendars/${encodeURIComponent(cal)}/events${id?"/"+encodeURIComponent(id):""}`;
+async function gCalendars(){const out=[];let tok="";do{const q={maxResults:250};if(tok)q.pageToken=tok;const p=await gApi("GET","/users/me/calendarList",q)||{};out.push(...(p.items||[]));tok=p.nextPageToken}while(tok);
+  return out.map(c=>({id:c.id,name:c.summaryOverride||c.summary||c.id,mark:(c.description||"").includes(G_MARK)}))}
+/* 불러오기 */
+function gWhen(o){if(!o)return null;if(o.date)return{d:o.date,a:null};if(o.dateTime){const dt=new Date(o.dateTime);if(isNaN(dt))return null;return{d:ymd(dt),a:dt.getHours()*60+dt.getMinutes()}}return null}
 async function gFetch(src){const{from,to}=xcWin();const out=[];let tok="";
-  for(let pg=0;pg<12;pg++){const inp={calendarId:src.cal,startTime:from+"T00:00:00",endTime:to+"T23:59:00",pageSize:250,orderBy:"startTime"};if(tok)inp.pageToken=tok;
-    const p=await gCall("list_events",inp);((p&&p.events)||[]).forEach(v=>{if(v.status==="cancelled")return;const s=gWhen(v.start),e=gWhen(v.end);if(!s)return;
-      let span=0,b;if(s.a==null){span=e?Math.max(0,Math.round((P(e.d)-P(s.d))/864e5)-1):0}else if(e){span=Math.max(0,Math.round((P(e.d)-P(s.d))/864e5));if(span&&e.a===0)span--;b=span?undefined:e.a}
-      out.push({i:uid(),src:src.id,t:v.summary||"(제목 없음)",d:s.d,e:span?ymd(addD(P(s.d),span)):undefined,a:s.a==null?undefined:s.a,b,l:v.location||undefined,u:v.htmlLink||undefined})});
-    tok=p&&p.nextPageToken;if(!tok)break}
+  const mine=new Set(core.events.map(e=>e.gcal&&e.gcal.id).filter(Boolean)),own=GS().cal===src.cal;
+  do{const q={timeMin:P(from).toISOString(),timeMax:addD(P(to),1).toISOString(),singleEvents:"true",orderBy:"startTime",maxResults:1000};if(tok)q.pageToken=tok;
+    const p=await gApi("GET",gPath(src.cal),q)||{};(p.items||[]).forEach(v=>{if(v.status==="cancelled"||mine.has(v.id)||(own&&/^hb[0-9a-f]+$/.test(v.id)))return;const s=gWhen(v.start),e=gWhen(v.end);if(!s)return;
+      let span=0,b;if(s.a==null){span=e?Math.max(0,Math.round((P(e.d)-P(s.d))/864e5)-1):0}else if(e){span=Math.max(0,Math.round((P(e.d)-P(s.d))/864e5));if(span&&e.a===0){span--;b=span?undefined:1440}else b=span?undefined:e.a}
+      out.push({i:src.id+"-"+v.id,src:src.id,t:v.summary||"(제목 없음)",d:s.d,e:span?ymd(addD(P(s.d),span)):undefined,a:s.a==null?undefined:s.a,b,l:v.location||undefined,u:v.htmlLink||undefined})});
+    tok=p.nextPageToken}while(tok);
   return out}
-async function gRefresh(ids,say){const srcs=XC().src.filter(s=>s.kind==="google"&&(!ids||ids.includes(s.id)));let ok=0;
-  for(const s of srcs){try{const evs=await gFetch(s);const cut=xcPut(s,evs);ok++;say&&say(`${s.name}: 일정 ${s.n}개${cut?` (너무 많아 ${cut}개는 뺐어요)`:""}`)}catch(e){say&&say(`${s.name}: ${gErrMsg(e)}`);if(e&&/needs_reauth|server_not_connected|not_in_manifest|no_mcp|not_granted/.test(e.code||""))break}}
-  if(ok){persist("core");render()}return ok}
-function gEvInput(ev){const[s,en]=evRange(ev);const sl=evSlots(ev);const one=sl.length===1&&s===en?sl[0]:null;const inp={summary:ev.name,startTime:one?`${one.d}T${fmHM(one.s)}:00`:s+"T00:00:00",endTime:one?`${one.d}T${fmHM(one.e)}:00`:ymd(addD(P(en),1))+"T00:00:00",allDay:!one,description:[ev.content,`(${core.settings.plannerName||"교무수첩"}에서 보냄)`].filter(Boolean).join("\n\n")};
-  if(XC().pushCal)inp.calendarId=XC().pushCal;return inp}
-async function gPush(ev){const p=await gCall("create_event",gEvInput(ev));const id=p&&(p.id||(p.event&&p.event.id))||"";ev.gcal={id,cal:XC().pushCal||"primary",at:todayS,s:ev.start,e:ev.end||ev.start};persist("core");return ev.gcal}
+const gTyping=()=>!!$("#modalRoot").innerHTML||/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||"");
+async function gRefresh(ids,say,quiet){const list=XC().src.filter(s=>s.kind==="google"&&(!ids||ids.includes(s.id))).map(s=>s.id);let ok=0,ch=false,err=null;
+  for(const id of list){const s0=xcSrc(id);if(!s0)continue;try{const evs=await gFetch(s0);const s=xcSrc(id);if(!s)continue;const was=JSON.stringify(XC().ev.filter(e=>e.src===id));const cut=xcPut(s,evs);ok++;
+      if(was!==JSON.stringify(XC().ev.filter(e=>e.src===id)))ch=true;say&&say(`${s.name}: 일정 ${s.n}개${cut?` (너무 많아 ${cut}개는 뺐어요)`:""}`)}
+    catch(e){err=e;say&&say(`${s0.name}: ${gErrMsg(e)}`);if(gStop(e))break}}
+  if(ok&&(ch||!quiet)){gSave();if(!quiet||!gTyping())render()}
+  if(quiet&&err)throw err;return ok}
+/* 보내기 */
+const gId=k=>"hb"+[...new TextEncoder().encode(k)].map(b=>b.toString(16).padStart(2,"0")).join("");
+const gHash=s=>{let a=5381,b=52711;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=(a*33^c)>>>0;b=(b*31+c)>>>0}return a.toString(36)+b.toString(36)};
+function gEvItems(e,lead,put){const[s,en]=evRange(e);const sl=evSlots(e).filter(x=>!x.auto);
+  if(sl.length)sl.forEach((x,i)=>put("e-"+e.id+"-"+i,e.name+(x.note?" ("+x.note+")":""),x.d,x.d,x.s,x.e,e.content));else put("e-"+e.id,e.name,s,en,null,null,e.content)}
+function gPutter(out,lead){return(key,sum,d,en,a,b,desc)=>{
+  const day=a==null;const body={summary:sum||"(제목 없음)",description:String(desc||"").slice(0,4000),status:"confirmed",
+    start:day?{date:d}:{dateTime:`${d}T${fmHM(a)}:00`,timeZone:"Asia/Seoul"},end:day?{date:ymd(addD(P(en),1))}:{dateTime:`${d}T${fmHM(b)}:00`,timeZone:"Asia/Seoul"},
+    reminders:{useDefault:false,overrides:lead?[{method:"popup",minutes:day?900:lead}]:[]}};
+  out[gId(key)]={key,d:en,body,h:gHash(JSON.stringify(body))}}}
+const gFrom=()=>`${ayOf(TODAY)}-03-01`,gTaskFrom=()=>ymd(addD(TODAY,-7));
+async function gItems(){const g=GS(),o=g.opt,out={},put=gPutter(out,g.lead),from=gFrom();
+  if(o.ev)core.events.forEach(e=>{if(evRange(e)[1]<from||(e.gcal&&!g.old&&!e.gcal.re))return;gEvItems(e,g.lead,put)});
+  if(o.doc)DOCS().filter(docPending).forEach(x=>{if(x.due>=from)put("d-"+x.id,"[마감] "+x.title,x.due,x.due,null,null,[x.from,x.memo].filter(Boolean).join("\n"))});
+  if(o.memo){Object.entries(core.calMemos).forEach(([ds,l])=>{if(ds>=from)(l||[]).forEach(m=>put("m-"+m.id,m.text,ds,ds,null,null,""))});
+    ((core.info||{}).meetings||[]).forEach(m=>{if(m.date&&m.date>=from)put("g-"+m.id,"[회의] "+(m.title||"회의"),m.date,m.date,null,null,m.agenda)})}
+  if(o.task){const a=gTaskFrom(),end=`${ayOf(TODAY)+1}-02-28`;for(let d=P(a.slice(0,7)+"-01");ymd(d)<=end;d=new Date(d.getFullYear(),d.getMonth()+1,1)){const mk=ym(d);const j=await loadJournal(mk);
+    Object.entries(j.days||{}).forEach(([ds,dd])=>{if(ds>=a)((dd&&dd.tasks)||[]).forEach(t=>{if(t.block&&!t.lkey&&t.status!=="cancel"&&t.status!=="defer")put("t-"+t.id,t.text,ds,ds,t.block.s,t.block.e,"")})})}}
+  return out}
+const gType=id=>({"65":"ev","64":"doc","6d":"memo","67":"memo","74":"task"})[id.slice(2,4)];
+async function gPlan(){const g=GS(),want=await gItems();const put=[],del=[];
+  Object.entries(want).forEach(([id,x])=>{if((g.sent[id]||"").split("|")[0]!==x.h)put.push(id)});
+  Object.entries(g.sent).forEach(([id,v])=>{if(want[id])return;const ty=gType(id),d=v.split("|")[1];if(!g.opt[ty]||d>=(ty==="task"?gTaskFrom():gFrom()))del.push(id)});
+  return{want,put,del}}
+async function gEnsureCal(){const cs=await gCalendars();const g=GS();if(g.cal&&cs.some(c=>c.id===g.cal))return g.cal;
+  const f=cs.find(c=>c.mark);let id=f&&f.id;
+  if(!id){const c=await gApi("POST","/calendars",null,{summary:(core.settings.plannerName||"교무수첩")+" (자동)",description:"교무수첩이 자동으로 채우는 캘린더예요. 여기서 고쳐도 수첩은 바뀌지 않아요. ["+G_MARK+"]",timeZone:"Asia/Seoul"});id=c.id}
+  const h=GS();h.cal=id;h.sent={};gSave();return id}
+async function gPutOne(cal,id,body,known){
+  const upd=()=>gApi("PUT",gPath(cal,id),null,body),add=()=>gApi("POST",gPath(cal),null,Object.assign({id},body));
+  try{return await(known?upd():add())}catch(e){if(e.code!=="http")throw e;if(known&&(e.status===404||e.status===410))return add();if(!known&&e.status===409)return upd();throw e}}
+/* 바뀐 것만 보내기. 한꺼번에 많이 지우게 되면(수첩을 덜 읽었을 때 등) 먼저 물어본다 */
+async function gSend(say,force){const cal=await gEnsureCal();const pl=await gPlan();
+  if(!force&&pl.del.length>5&&pl.del.length>Object.keys(GS().sent).length/2)throw{code:"many_del",n:pl.del.length};
+  const tot=pl.put.length+pl.del.length;let n=0,bad=0,last=null;
+  const step=async f=>{try{await f()}catch(e){if(gStop(e))throw e;bad++;last=e}n++;if(say&&n%5===0)say(`구글로 보내는 중… ${n}/${tot}`)};
+  try{for(const id of pl.put){const x=pl.want[id];await step(async()=>{await gPutOne(cal,id,x.body,!!GS().sent[id]);GS().sent[id]=x.h+"|"+x.d})}
+    for(const id of pl.del)await step(async()=>{try{await gApi("DELETE",gPath(cal,id))}catch(e){if(!(e.code==="http"&&(e.status===404||e.status===410)))throw e}delete GS().sent[id]})}
+  finally{if(n)gSave()}
+  if(!bad)GS().at=Date.now();
+  return{put:pl.put.length,del:pl.del.length,bad,last}}
+const gUsed=()=>!!(core.xcal&&(XC().src.some(s=>s.kind==="google")||GS().on));
+/* 불러오기와 보내기를 한 번에. quiet: 자동으로 돌 때(화면을 건드리지 않음) */
+async function gSync(say,o={}){if(gBusy)throw{code:"busy"};gBusy=true;const lines=[];
+  try{if(GS().on){const r=await gSend(say,o.force);lines.push(r.put||r.del?`구글로 보냄: 넣거나 고친 일정 ${r.put-(r.bad||0)>0?r.put-r.bad:0}개${r.del?`, 지운 일정 ${r.del}개`:""}`:"구글로 보냄: 바뀐 일정이 없어요");if(r.bad)lines.push(`${r.bad}개는 보내지 못했어요. 다시 누르면 남은 것만 보내요. ${gErrMsg(r.last)}`)}
+    if(!o.sendOnly){say&&say("구글 일정을 불러오는 중…");await gRefresh(null,t=>lines.push(t),o.quiet)}
+    if(!o.quiet)gSave();return lines}finally{gBusy=false}}
+/* 행사 하나만 보내기(행사 창 버튼) */
+const gSentEv=ev=>!!(core.xcal&&core.xcal.gs&&Object.keys(core.xcal.gs.sent||{}).some(id=>id===gId("e-"+ev.id)||id.startsWith(gId("e-"+ev.id+"-"))));
+async function gPush(ev){if(gBusy)throw{code:"busy"};gBusy=true;try{const cal=await gEnsureCal();const out={};gEvItems(ev,GS().lead,gPutter(out,GS().lead));
+  for(const id of Object.keys(out)){await gPutOne(cal,id,out[id].body,!!GS().sent[id]);GS().sent[id]=out[id].h+"|"+out[id].d}
+  for(const id of Object.keys(GS().sent))if((id===gId("e-"+ev.id)||id.startsWith(gId("e-"+ev.id+"-")))&&!out[id]){await gApi("DELETE",gPath(cal,id)).catch(e=>{if(gStop(e))throw e});delete GS().sent[id]}
+  }finally{gBusy=false;gSave()}}
+/* 허용이 살아 있는 동안(약 1시간) 자동으로 맞추기: 바뀐 일정은 1분 안에 보내고, 구글 일정은 10분마다 새로 받는다 */
+let gPulled=0;
+async function gTick(){if(!core.xcal||XC().auto===false||store.mode!=="db"||document.hidden||gBusy||!gUsed()||!gToken()||store.dirty.core)return;
+  const pull=Date.now()-gPulled>10*60000;if(!pull&&!GS().on)return;if(pull)gPulled=Date.now();
+  try{if(GS().on||pull)await gSync(null,{quiet:true,sendOnly:!pull})}catch(e){console.warn("구글 캘린더 자동 맞추기",e)}}
+setInterval(gTick,60000);
 
 /* --- 설정 화면 --- */
-function xcalHTML(){const x=XC();const G=x.src.filter(s=>s.kind==="google"),F=x.src.filter(s=>s.kind==="ics");const ay=ayOf(TODAY);
-  const evs=core.events.filter(e=>evInAy(e,ay));const unsent=evs.filter(e=>!e.gcal);
-  const row=s=>`<div class="row" style="align-items:center;gap:8px;flex-wrap:nowrap"><label class="chk" style="flex:1;min-width:0"><input type="checkbox" data-xcon="${s.id}" ${s.on!==false?"checked":""}><span class="swatch" style="background:${s.color};flex:none"></span><span class="t">${esc(s.name)} <span class="small faint">일정 ${s.n||0}개 · ${s.at?new Date(s.at).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"})+" 기준":""}</span></span></label>
-    ${s.kind==="google"?`<button type="button" class="btn ghost sm" data-xcre="${s.id}">새로 불러오기</button>`:""}<button type="button" class="linkbtn" data-xcrm="${s.id}">빼기</button></div>`;
+function gSetupHTML(){const L=(u,t)=>`<a href="${G_ADMIN}${u}?project=library-103be" target="_blank" rel="noopener">${t} ↗</a>`;
+  return `<details class="small"><summary><b>처음 한 번 구글 설정</b> <span class="faint">(PC에서, 수첩과 같은 구글 계정으로)</span></summary><ol style="margin:6px 0;padding-left:18px;line-height:1.7">
+   <li>${L("apis/library/calendar-json.googleapis.com","캘린더 기능 켜기")} → 파란 <b>사용</b> 버튼을 눌러요. '관리'로 보이면 이미 켜진 거예요.</li>
+   <li>${L("auth/audience","대상 화면")} → 게시 상태가 <b>테스트</b>면 <b>앱 게시</b> → 확인을 눌러요. '프로덕션 단계'면 그대로 두세요.</li>
+   <li>여기로 돌아와 <b>구글 캘린더 연결하기</b>를 눌러요. '확인하지 않은 앱' 화면이 나오면 <b>고급 → …(으)로 이동</b>을 누르고, 네모 칸을 <b>모두 체크</b>한 뒤 계속을 눌러요.</li></ol></details>`}
+function xcalHTML(){const x=XC(),g=GS();const G=x.src.filter(s=>s.kind==="google"),F=x.src.filter(s=>s.kind==="ics");const used=gUsed();
+  const when=t=>new Date(t).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"});
+  const row=s=>`<div class="row" style="align-items:center;gap:8px;flex-wrap:nowrap"><label class="chk" style="flex:1;min-width:0"><input type="checkbox" data-xcon="${s.id}" ${s.on!==false?"checked":""}><span class="swatch" style="background:${s.color};flex:none"></span><span class="t">${esc(s.name)} <span class="small faint">일정 ${s.n||0}개${s.at?` · ${when(s.at)} 기준`:""}</span></span></label><button type="button" class="linkbtn" data-xcrm="${s.id}" style="flex:none">빼기</button></div>`;
+  const ck=(k,t,on)=>`<label class="chk"><input type="checkbox" data-gsopt="${k}" ${on?"checked":""}><span class="t">${t}</span></label>`;
+  const old=core.events.filter(e=>e.gcal).length;
   return `<div id="xcalbox" class="stack" style="gap:10px">
-   <div class="sec-label" style="margin:0">다른 캘린더 불러오기 <span class="faint">· 캘린더 탭과 홈에 같이 보여요 (수첩에서는 고칠 수 없어요)</span></div>
-   ${x.src.length?`<div class="list">${[...G,...F].map(row).join("")}</div>`:`<p class="small muted" style="margin:0">아직 불러온 캘린더가 없어요.</p>`}
-   <div class="evline"><span class="small"><b>구글 캘린더</b> <span class="faint">claude.ai에 연결한 구글 계정의 캘린더를 불러와요. 처음 누를 때 허용할지 물어봐요.</span></span>
+   <div class="evline"><div class="row" style="justify-content:space-between"><b>구글 캘린더</b>${used?`<button type="button" class="btn sm" data-gsync>지금 맞추기</button>`:""}</div>
+    ${used?`<span class="small muted">'지금 맞추기'를 누르면 구글 일정을 새로 불러오고, 바뀐 수첩 일정을 보내요. 허용은 한 번에 1시간쯤 이어져서, 그 뒤에 누르면 구글 창이 잠깐 떠요.</span>
+     <label class="chk"><input type="checkbox" data-xcauto ${x.auto!==false?"checked":""}><span class="t small">허용이 이어지는 동안 자동으로 맞추기</span></label>`
+     :`<span class="small muted">수첩에 로그인한 구글 계정의 캘린더를 불러오고, 수첩 일정을 구글 캘린더로 보내요. 원래 있던 구글 일정은 읽기만 하고 고치거나 지우지 않아요.</span>`}
     ${ui.gPick?`<div class="list">${ui.gPick.map(c=>`<label class="chk"><input type="checkbox" data-gpick="${esc(c.id)}" ${c.sel?"checked":""}><span class="t">${esc(c.name)}${/#holiday@/.test(c.id)?` <span class="small faint">(공휴일은 수첩에 이미 있어요)</span>`:""}</span></label>`).join("")}</div>
       <div class="row"><button type="button" class="btn sm" data-gload>고른 캘린더 불러오기</button><button type="button" class="linkbtn" data-gpickx>취소</button></div>`
-     :`<div class="row"><button type="button" class="btn ghost sm" data-gconn>${G.length?"구글 캘린더 더 고르기":"구글 캘린더 불러오기"}</button>${G.length?`<button type="button" class="btn ghost sm" data-xcre="all">모두 새로 불러오기</button>`:""}</div>`}
-    ${G.length?`<label class="chk"><input type="checkbox" data-xcauto ${x.auto?"checked":""}><span class="t small">수첩을 열 때마다 구글 일정 새로 불러오기 <span class="faint">(꺼 두면 '새로 불러오기'를 누를 때만)</span></span></label>`:""}</div>
+     :`<div class="row"><button type="button" class="btn ${used?"line ":""}sm" data-gconn>${G.length?"불러올 캘린더 더 고르기":used?"불러올 캘린더 고르기":"구글 캘린더 연결하기"}</button></div>`}
+    ${gSetupHTML()}</div>
+   <div id="xcMsg" class="small" aria-live="polite"></div>
+   <div class="sec-label" style="margin:0">불러온 캘린더 <span class="faint">· 캘린더 탭과 홈에 같이 보여요 (수첩에서는 고칠 수 없어요)</span></div>
+   ${x.src.length?`<div class="list">${[...G,...F].map(row).join("")}</div>`:`<p class="small muted" style="margin:0">아직 불러온 캘린더가 없어요.</p>`}
+   <div class="sec-label" style="margin:6px 0 0">수첩 일정 → 구글 캘린더</div>
+   <div class="evline"><label class="chk"><input type="checkbox" data-gson ${g.on?"checked":""}><span class="t"><b>수첩 일정을 구글로 보내기</b></span></label>
+    <span class="small muted">구글에 <b>'${esc(core.settings.plannerName||"교무수첩")} (자동)'</b> 캘린더를 따로 만들어 거기에만 넣어요. 수첩에서 고치거나 지우면 맞출 때 구글도 바뀌어요. 구글에서 고친 것은 수첩에 돌아오지 않아요.</span>
+    ${g.on?`<div class="list">${ck("ev","행사",g.opt.ev)}${ck("doc","공문 마감일",g.opt.doc)}${ck("memo","캘린더 메모·회의",g.opt.memo)}${ck("task","시간을 정한 할 일",g.opt.task)}${old?ck("old",`예전에 기본 캘린더로 보낸 행사 ${old}개도 보내기 <span class="small faint">(구글에 두 번 보일 수 있어요)</span>`,g.old):""}</div>
+     <label class="f small" style="max-width:340px">알림 <select data-gslead>${[[0,"알림 없음"],[5,"5분 전"],[10,"10분 전"],[15,"15분 전"],[30,"30분 전"]].map(([n,t])=>`<option value="${n}" ${g.lead===n?"selected":""}>${t}${n?" (하루 종일은 전날 오전 9시)":""}</option>`).join("")}</select></label>
+     <span class="small faint">보낸 일정 ${Object.keys(g.sent).length}개${g.at?` · ${when(g.at)}에 맞춤`:" · 아직 보내지 않았어요. 위의 '지금 맞추기'를 눌러 주세요."}</span>`:""}</div>
    <div class="evline"><span class="small"><b>파일로 가져오기</b> <span class="faint">네이버 캘린더·아웃룩·학교 캘린더 등에서 내보낸 .ics 파일(구글 내보내기 .zip도 돼요). 같은 이름으로 다시 넣으면 새 내용으로 바뀌어요.</span></span>
     <label class="btn ghost sm" style="cursor:pointer;align-self:flex-start">.ics 파일 고르기<input type="file" id="xcFile" accept=".ics,.ical,.zip,text/calendar" multiple hidden></label>
     <details class="small"><summary>캘린더 파일 받는 법</summary><ul style="margin:6px 0;padding-left:18px;line-height:1.7"><li><b>네이버 캘린더</b> (PC 웹): 오른쪽 위 설정 → 캘린더 관리 → 캘린더 이름 옆 '내보내기'.</li><li><b>구글 캘린더</b>: 설정 → 가져오기/내보내기 → 내보내기 (.zip 그대로 넣어도 돼요).</li><li><b>아웃룩</b>: 캘린더 → 공유 → 게시 또는 '다른 이름으로 저장'(.ics).</li></ul></details></div>
-   <div id="xcMsg" class="small" aria-live="polite"></div>
-   <div class="sec-label" style="margin:6px 0 0">수첩 행사 → 구글 캘린더 <span class="faint">· 누를 때만 보내요</span></div>
-   <div class="evline"><span class="small">행사 창 아래 <b>'구글 캘린더에 넣기'</b>로 하나씩 보내거나, 여기서 ${ay}학년도 행사 중 아직 안 보낸 것을 한 번에 보내요. 보낸 행사는 다시 보내지 않아요. 보낸 뒤 날짜를 바꾸면 구글에서도 고쳐 주세요.</span>
-    <label class="f small" style="max-width:340px">보낼 캘린더<select data-gpushcal><option value="">기본 캘린더</option>${x.gcals.filter(c=>!/#holiday@/.test(c.id)).map(c=>`<option value="${esc(c.id)}" ${x.pushCal===c.id?"selected":""}>${esc(c.name)}</option>`).join("")}</select></label>
-    ${x.gcals.length?"":`<span class="small faint">다른 캘린더를 고르려면 위의 '구글 캘린더 불러오기'를 한 번 눌러 목록을 받아 주세요.</span>`}
-    <div class="row"><button type="button" class="btn ghost sm" data-gpushall ${unsent.length?"":"disabled"}>안 보낸 행사 ${unsent.length}개 보내기</button><span class="small faint">보낸 행사 ${evs.length-unsent.length}개</span></div></div>
   </div>`}
 function xcRedraw(msg){const b=$("#xcalbox");if(b){const w=document.createElement("div");w.innerHTML=xcalHTML();b.replaceWith($("#xcalbox",w))}if(msg!=null){const m=$("#xcMsg");if(m)m.innerHTML=msg}}
+const xcSay=t=>{const m=$("#xcMsg");if(m)m.textContent=t};
 
 document.addEventListener("click",async e=>{
   const xc=e.target.closest("[data-xc]");if(xc){openXc(xc.dataset.xc);return}
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.xcset!=null){openSettings("ics");return}
   if(d.xcrm){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="한 번 더 누르면 빼요";return}const x=XC();x.src=x.src.filter(s=>s.id!==d.xcrm);x.ev=x.ev.filter(v=>v.src!==d.xcrm);persist("core");render();xcRedraw("캘린더를 뺐어요");return}
-  if(d.xcre){b.disabled=true;const lines=[];xcRedraw("불러오는 중…");await gRefresh(d.xcre==="all"?null:[d.xcre],t=>lines.push(esc(t)));xcRedraw(lines.join("<br>"));return}
-  if(d.gconn!=null){b.disabled=true;xcRedraw("구글 캘린더 목록을 받는 중… (처음이면 허용할지 물어봐요)");
-    try{const cs=await gCalendars();const have=new Set(XC().src.filter(s=>s.kind==="google").map(s=>s.cal));ui.gPick=cs.filter(c=>!have.has(c.id)).map(c=>({...c,sel:!/#holiday@/.test(c.id)}));
-      xcRedraw(ui.gPick.length?"불러올 캘린더를 골라 주세요.":"새로 불러올 캘린더가 없어요 (모두 불러왔어요).");if(!ui.gPick.length)ui.gPick=null}
+  if(d.gsync!=null){const inSet=!!$("#xcalbox"),txt=b.textContent;b.disabled=true;if(!inSet)b.textContent="맞추는 중…";
+    try{await gAuth();gPulled=Date.now();const lines=await gSync(inSet?xcSay:null,{force:d.gsync==="force"});render();
+      if(inSet)xcRedraw(lines.map(esc).join("<br>"));else if(lines.some(t=>/못했어요/.test(t))){openSettings("ics");xcRedraw(lines.map(esc).join("<br>"))}else toast("구글 캘린더와 맞췄어요")}
+    catch(err){if(!$("#xcalbox"))openSettings("ics");b.disabled=false;b.textContent=txt;
+      xcRedraw(err&&err.code==="many_del"?`수첩에 없는 일정 ${err.n}개를 구글에서 지우게 돼요. 수첩에서 일부러 지웠거나 보내기를 끈 것이 맞나요? <button type="button" class="btn sm" data-gsync="force">네, 지우고 맞추기</button>`:esc(gErrMsg(err)))}return}
+  if(d.gconn!=null){b.disabled=true;xcSay("구글 창에서 허용해 주세요…");
+    try{await gAuth();const cs=await gCalendars();const have=new Set(XC().src.filter(s=>s.kind==="google").map(s=>s.cal));ui.gPick=cs.filter(c=>!have.has(c.id)&&!c.mark).map(c=>({...c,sel:!/#holiday@/.test(c.id)}));
+      const n=ui.gPick.length;if(!n)ui.gPick=null;xcRedraw(n?"연결했어요. 불러올 캘린더를 골라 주세요.":"새로 불러올 캘린더가 없어요 (모두 불러왔어요).")}
     catch(err){ui.gPick=null;xcRedraw(esc(gErrMsg(err)))}return}
   if(d.gpickx!=null){ui.gPick=null;xcRedraw("");return}
-  if(d.gload!=null){const picks=(ui.gPick||[]).filter(c=>c.sel);if(!picks.length){toast("캘린더를 하나 이상 골라 주세요");return}ui.gPick=null;
-    const ids=picks.map(c=>{const s=xcNewSrc("google",c.name,{cal:c.id});XC().src.push(s);return s.id});xcRedraw("일정을 불러오는 중…");const lines=[];
-    const ok=await gRefresh(ids,t=>lines.push(esc(t)));const x=XC();x.src=x.src.filter(s=>!(ids.includes(s.id)&&!s.at));persist("core");xcRedraw(lines.join("<br>")+(ok?"":"<br>불러오지 못한 캘린더는 목록에 넣지 않았어요."));return}
-  if(d.gpushall!=null){const ay=ayOf(TODAY);const list=core.events.filter(x=>evInAy(x,ay)&&!x.gcal);if(!list.length)return;
-    if(!b.dataset.sure){b.dataset.sure=1;b.textContent=`${list.length}개를 구글 캘린더에 만들어요. 한 번 더 누르기`;return}
-    b.disabled=true;let n=0;for(const ev of list){xcRedraw(`보내는 중… ${n}/${list.length}`);try{await gPush(ev);n++}catch(err){xcRedraw(`${n}개 보냈어요. '${esc(ev.name)}'에서 멈췄어요: ${esc(gErrMsg(err,true))}`);render();return}}
-    render();xcRedraw(`행사 ${n}개를 구글 캘린더에 넣었어요.`);return}
+  if(d.gload!=null){const picks=(ui.gPick||[]).filter(c=>c.sel);if(!picks.length){toast("캘린더를 하나 이상 골라 주세요");return}b.disabled=true;
+    try{await gAuth()}catch(err){b.disabled=false;xcSay(gErrMsg(err));return}
+    ui.gPick=null;const ids=picks.map(c=>{const s=xcNewSrc("google",c.name,{cal:c.id});XC().src.push(s);return s.id});xcRedraw("일정을 불러오는 중…");const lines=[];
+    await gRefresh(ids,t=>lines.push(esc(t)));const x=XC();const bad=x.src.some(s=>ids.includes(s.id)&&!s.at);x.src=x.src.filter(s=>!(ids.includes(s.id)&&!s.at));persist("core");xcRedraw(lines.join("<br>")+(bad?"<br>불러오지 못한 캘린더는 목록에 넣지 않았어요.":""));return}
   if(d.gpush){const ev=core.events.find(x=>x.id===d.gpush);if(!ev)return;
-    if(ev.gcal&&!b.dataset.sure){b.dataset.sure=1;b.textContent="이미 보냈어요. 한 번 더 누르면 새로 하나 더 만들어요";return}
-    b.disabled=true;b.textContent="보내는 중…";try{await gPush(ev);b.textContent="구글에 보냄 ✓";toast("구글 캘린더에 넣었어요")}catch(err){b.disabled=false;b.textContent="구글 캘린더에 넣기";toast(gErrMsg(err,true))}return}
+    if(ev.gcal&&!ev.gcal.re&&!b.dataset.sure){b.dataset.sure=1;b.textContent="예전에 보냈어요. 한 번 더 누르면 '(자동)' 캘린더에도 넣어요";return}
+    b.disabled=true;b.textContent="보내는 중…";try{await gAuth();await gPush(ev);if(ev.gcal)ev.gcal.re=true;b.disabled=false;b.textContent="구글에 보냄 ✓";toast("구글 캘린더에 넣었어요")}catch(err){b.disabled=false;b.textContent="구글 캘린더에 넣기";toast(gErrMsg(err))}return}
 });
 document.addEventListener("change",async e=>{const t=e.target,d=t.dataset;
   if(d.xcon){const s=xcSrc(d.xcon);if(s){s.on=t.checked;persist("core");render()}return}
   if(d.xcauto!=null){XC().auto=t.checked;persist("core");return}
+  if(d.gson!=null){GS().on=t.checked;persist("core");render();xcRedraw(t.checked?"":"보내기를 껐어요. 이미 보낸 일정은 구글에 그대로 있어요. 필요 없으면 구글 캘린더에서 '(자동)' 캘린더를 지우면 돼요.");return}
+  if(d.gsopt){const g=GS();if(d.gsopt==="old")g.old=t.checked;else g.opt[d.gsopt]=t.checked;persist("core");return}
+  if(d.gslead!=null){GS().lead=+t.value;persist("core");return}
   if(d.gpick){const c=(ui.gPick||[]).find(x=>x.id===d.gpick);if(c)c.sel=t.checked;return}
-  if(d.gpushcal!=null){XC().pushCal=t.value;persist("core");return}
   if(t.id==="xcFile"){const fs=[...t.files];t.value="";if(!fs.length)return;xcRedraw("읽는 중…");const msgs=await xcImportFiles(fs);render();xcRedraw(msgs.map(esc).join("<br>"))}
 });
-function xcAutoRefresh(){if(!core.xcal||!XC().auto||store.mode!=="db")return;const old=XC().src.filter(s=>s.kind==="google"&&(!s.at||Date.now()-s.at>30*60000));if(old.length)gRefresh(old.map(s=>s.id)).catch(()=>{})}
+function xcAutoRefresh(){gTick()}
 
 /* ===== GPT로 정리해서 넣기 =====
    GPT(맞춤형 GPT)에 공문·메신저를 붙여넣으면 '추가 넣기' JSON을 만들어 주고, 그걸 여기 붙여넣으면 미리 보고 넣는다.
